@@ -1,0 +1,129 @@
+{
+ "title": "LiberNovo Omni - the chair I'm doing the 1.0 subathon in",
+ "tiers": null,
+ "channel": "GhazzyTV",
+ "updated": "2026-11-30 16:08",
+ "sections": [
+  {
+   "title": "Hook",
+   "subtitle": null,
+   "minutes": 0.75,
+   "points": [
+    "!This is a sponsored video. It's a chair. Link is in the description ==and== the pinned comment - both, always.",
+    ">\"I sit in this thing for ten, sometimes twelve hours a day.\" - that's the entire reason this video exists.",
+    "!The real test is the 1.0 subathon. I'm doing that in this chair, on camera, for an unreasonable number of hours.",
+    "Not a feature list. What I noticed, what's good, what's overpriced - then you decide."
+   ],
+   "prompts": [],
+   "deeper": []
+  },
+  {
+   "title": "Why a chair actually matters",
+   "subtitle": null,
+   "minutes": 1,
+   "points": [
+    "\"Get a good chair\" is the most boring advice in the world and it's still true.",
+    "-Every gaming chair I've owned is a rigid shell with a racing-seat shape. Fine for an hour.",
+    "+This one's whole design brief is 'stop fighting the chair'."
+   ],
+   "prompts": [],
+   "deeper": []
+  },
+  {
+   "title": "The backrest (the reason the video exists)",
+   "subtitle": null,
+   "minutes": 1.5,
+   "points": [
+    "!Eight flexible panels, fourteen dual-connection points, sixteen spherical pivots. In English: it ==bends==.",
+    "When I lean back it follows the curve of my spine instead of my spine having to fit it.",
+    "Twist to look at chat and the panels twist with me, then settle back.",
+    "!SHOOT: rear or rear-three-quarter close-up, gently swaying side to side. The brief asks for this exact shot and it's the one that sells the product.",
+    "+No other chair I've sat in articulates panel by panel like this."
+   ],
+   "prompts": [],
+   "deeper": []
+  },
+  {
+   "title": "Dynamic support and screen alignment",
+   "subtitle": null,
+   "minutes": 1.25,
+   "points": [
+    "Seat, backrest, neckrest and armrests all travel ==together== - that's SynchroLink.",
+    "!Dynamic Screen Alignment: recline, and your eyeline stays on the monitor.",
+    "+I'm not turtle-necking to see the screen when I lean back. If you've done that in a normal chair you know exactly what this fixes.",
+    "-It sounds like marketing jargon until you're in it, and then it's the thing you stop noticing because it just works.",
+    "!SHOOT: recline on camera mid-sentence and don't break eye contact with the screen. No narration needed."
+   ],
+   "prompts": [],
+   "deeper": []
+  },
+  {
+   "title": "Electric lumbar",
+   "subtitle": null,
+   "minutes": 0.75,
+   "points": [
+    "Lumbar support is motorised. Buttons on the armrest.",
+    "+I can change it mid-map instead of standing up, flipping the chair over and guessing.",
+    "-It's a luxury, not a necessity - but I use it more than I expected to.",
+    "!SHOOT: thumb on the armrest button, close-up. Two seconds, proves 'electric'."
+   ],
+   "prompts": [
+    "This is the twenty-second feature. Don't over-explain it, just show the button."
+   ],
+   "deeper": []
+  },
+  {
+   "title": "Recline and OmniStretch",
+   "subtitle": null,
+   "minutes": 1,
+   "points": [
+    "Omni does four positions, 105 up to 160 degrees. Gen, Pro and SE give you five - they add a stop in between.",
+    "+It's a forced movement break, which is exactly what I won't do on my own."
+   ],
+   "prompts": [],
+   "deeper": []
+  },
+  {
+   "title": "Airflow and the footrest",
+   "subtitle": null,
+   "minutes": 0.75,
+   "points": [
+    "!Ventilation is ==Omni Pro only==. A suction fan pulls air down through the seat cushion.",
+    "!Do NOT say it cools you, and do NOT say you won't sweat. Say it moves air through the seat.",
+    "StepSync footrest is a separate accessory - it isn't built into the chair.",
+    "+Holds your calves when you recline, keeps your feet flat when you're upright."
+   ],
+   "prompts": [],
+   "deeper": []
+  },
+  {
+   "title": "The honest bit",
+   "subtitle": null,
+   "minutes": 1,
+   "points": [
+    "-It is not cheap. This is a buy-it-once purchase, not an impulse one.",
+    "-If you sit for two hours a night, you don't need this and I'd rather you kept your money.",
+    "+Six years guarantee on the frame, two on the electronics."
+   ],
+   "prompts": [
+    "Say the fit range and the fixed seat depth without flinching. That's the trust moment in the whole video."
+   ],
+   "deeper": []
+  },
+  {
+   "title": "Link and outro",
+   "subtitle": null,
+   "minutes": 0.5,
+   "points": [
+    "Link in the description ==above the fold== and in the pinned comment. Affiliate - costs you nothing extra.",
+    "!CHECK BEFORE PUBLISHING: the brief's sale runs 19-30 November. If this goes out later, strip the dates and percentages or you're advertising a dead sale.",
+    "Questions in the comments, I'll answer what I can.",
+    "Back to the subathon."
+   ],
+   "prompts": [],
+   "deeper": []
+  }
+ ],
+ "tooltips": {},
+ "newtips": {}
+}
