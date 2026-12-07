@@ -323,3 +323,17 @@ to `index.html`. Still no build step.
   needed PNGs were pulled via HTTP range reads - plus the Huntress panel from /hunt and the Hooded
   Mentor key art from the user's 1.0 asset folder). `ART[id]` is looked up in `paint()` so boards
   already saved in Firestore without `img` still get the art; the SVG emblem shrinks to a corner mark.
+
+## Bingo (`bingo.html`, added 2026-12-07)
+
+"🎲 Open bingo" in the To-Do Videos menu. Same pattern as `tierlist-blank.html` (localStorage +
+Firestore live sync + board picker), but a bingo card: default board = "Patch Notes Bingo" (PoE 2,
+35 seed predictions in `DEFAULT_ITEMS`, starts as a random 5x5 card with a FREE middle). State is one
+JSON blob: `{title,size,free:{on,text},style:{mark,markColor,accent,cell,free,ts,banner,diag},items,
+cells,marked,pool}` in `config/bingo-default`; custom boards are `bingo.html?b=<id>` ->
+`config/bingo-b-<id>`, names in `config/bingo-boards`. Edit mode: drag pool <-> grid (drop on a filled
+square swaps), click = edit, right-click = back to pool, ⚙ Board settings (3x3-7x7, free square,
+stamp symbol/colours, text size, banner text, diagonals). Present (P): click = stamp; completed
+rows/columns/diagonals glow and flash the banner. Firestore rules must allow these `config/` doc ids
+the same way they allow `config/tierlist-*`.
+

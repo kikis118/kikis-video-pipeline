@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo</title>
+<style>
+:root{--bg:#0b0910;--panel:#141019;--panel2:#1d1824;--line:#2c2436;--text:#ece4f5;--dim:#9b8fab;--gold:#c8a25a;--gold2:#f0d28c;--cyan:#19e3ff;
+  --accent:#c8a25a;--cell:#1d1824;--mark:#e0443a;--free:#3b2a12;--ts:1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+body{background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--accent) 14%,#0000),#0000 60%),var(--bg)}
+.heavy{font-family:"Segoe UI Black","Arial Black","Segoe UI",sans-serif;font-weight:900}
+.app{display:flex;flex-direction:column;height:100%}
+
+header{display:flex;align-items:center;gap:10px;padding:12px 20px;flex-wrap:wrap}
+h1{margin:0;font-size:40px;text-transform:uppercase;color:#fff;outline:none;text-shadow:0 3px 10px #000;flex:1;min-width:200px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.primary{background:#3b2a12;border-color:var(--gold);color:var(--gold2)}
+.danger{border-color:#7a2d2d;color:#ff9b9b}
+.present .edit-only{display:none!important}
+body:not(.present) .present-only{display:none!important}
+#bMode{opacity:.35}#bMode:hover{opacity:1}
+body:not(.present) #bMode{opacity:1}
+.preset-pick{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}.preset-pick:hover{border-color:var(--gold)}
+.preset-home{color:var(--dim);text-decoration:none;font-size:14px}.preset-home:hover{color:var(--gold2)}
+.count{font-size:15px;color:var(--dim);font-weight:700;letter-spacing:.5px}
+.count b{color:var(--accent);font-size:18px}
+
+/* board */
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 20px 14px}
+.grid{display:grid;gap:8px;padding:10px;border-radius:14px;background:color-mix(in srgb,var(--accent) 35%,#000);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,#000),0 14px 40px #000c;position:relative}
+.cell{position:relative;border-radius:8px;background:var(--cell);overflow:hidden;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:8%;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff14,inset 0 -30px 40px -30px #0008;touch-action:none}
+.cell::before{content:"";position:absolute;inset:0;background:var(--tint,transparent);opacity:.35;pointer-events:none}
+.cell.img{background-size:cover;background-position:center}
+.cell.img::after{content:"";position:absolute;inset:0;background:linear-gradient(#0004,#000b);pointer-events:none}
+.cell .t{position:relative;z-index:2;line-height:1.08;font-weight:800;color:#fff;text-shadow:0 2px 6px #000;word-break:normal;overflow-wrap:normal;max-width:100%}
+.cell .nt{display:block;font-weight:600;color:var(--dim);margin-top:.35em;font-size:.62em;text-shadow:none}
+.cell.empty{background:color-mix(in srgb,var(--cell) 55%,#000);box-shadow:inset 0 0 0 2px #ffffff10;color:#ffffff30;font-size:34px}
+.present .cell.empty{cursor:default}
+.cell.free{background:var(--free)}
+.cell.free .t{color:var(--gold2)}
+.cell:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+.cell.drop{box-shadow:inset 0 0 0 3px var(--cyan)}
+.cell.ph{opacity:.25}
+/* the stamp */
+.cell .stamp{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transform:scale(1.6) rotate(-14deg);transition:.18s cubic-bezier(.3,1.6,.5,1)}
+.cell.marked .stamp{opacity:1;transform:scale(1) rotate(-14deg)}
+.cell .stamp i{font-style:normal;color:var(--mark);font-size:calc(var(--cw) * .62);line-height:1;filter:drop-shadow(0 2px 4px #000c);opacity:.88}
+.cell .stamp i.ring{width:78%;aspect-ratio:1;border-radius:50%;border:calc(var(--cw)*.07) solid var(--mark);background:color-mix(in srgb,var(--mark) 25%,transparent)}
+.cell.marked .t{opacity:.55}
+.cell.win{box-shadow:inset 0 0 0 3px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 80%,#0000)}
+.banner{position:fixed;left:50%;top:50%;z-index:90;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;
+  font-size:min(22vw,240px);color:var(--accent);text-shadow:0 0 40px var(--accent),0 10px 0 #000,0 20px 60px #000;transition:.35s cubic-bezier(.3,1.6,.5,1)}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}
+
+/* prediction pool */
+.poolwrap{border-top:3px solid var(--cyan);background:#0d0a11;height:26vh;min-height:60px;display:flex;flex-direction:column;position:relative;flex:none}
+.grip{position:absolute;left:0;right:0;top:-9px;height:16px;cursor:ns-resize;z-index:5;touch-action:none}
+.grip::after{content:"";position:absolute;left:50%;top:3px;width:70px;height:7px;margin-left:-35px;border-radius:4px;background:var(--cyan);opacity:.55}
+.grip:hover::after,.grip.on::after{opacity:1}
+.poolbar{display:flex;gap:8px;align-items:center;padding:8px 20px 0;font-size:13px;color:var(--dim)}
+.poolbar input{flex:1;max-width:520px;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+.poolbar button{padding:7px 12px;font-size:13px}
+#pool{flex:1;overflow:auto;padding:10px 20px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;min-height:0}
+.chip{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--tint,var(--line));border-radius:8px;padding:8px 12px;font-size:14px;font-weight:700;cursor:grab;max-width:260px;touch-action:none}
+.chip:hover{border-color:var(--gold)}
+.chip.ph{opacity:.25}
+.chip small{display:block;font-weight:500;color:var(--dim);font-size:12px}
+.pool-empty{color:var(--dim);font-size:13px;padding:6px 0}
+.ghost{position:fixed;z-index:99;pointer-events:none;transform:rotate(2deg) scale(1.04);box-shadow:0 14px 34px #000d;opacity:.95}
+
+/* side panels */
+.editor{position:fixed;right:0;top:0;bottom:0;width:400px;max-width:100%;background:#15111bf8;border-left:2px solid var(--gold);z-index:60;padding:20px;display:flex;flex-direction:column;gap:8px;transform:translateX(105%);transition:transform .18s;box-shadow:-10px 0 40px #000a;overflow:auto}
+.editor.show{transform:none}
+.editor h3{margin:0;color:var(--gold2);font-size:18px;text-transform:uppercase}
+.editor h4{margin:14px 0 0;color:var(--gold2);font-size:13px;text-transform:uppercase;letter-spacing:.5px;border-top:1px solid var(--line);padding-top:12px}
+.editor label{font-size:12px;color:var(--dim);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.editor input,.editor select,.editor textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px;font:inherit;font-size:16px;width:100%}
+.editor textarea{min-height:70px;resize:vertical}
+.editor input[type=color]{height:40px;padding:2px}
+.editor input[type=checkbox]{width:auto}
+.editor .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.editor .two{display:flex;gap:8px}.editor .two>div{flex:1;display:flex;flex-direction:column}
+.editor .x{position:absolute;right:16px;top:12px;cursor:pointer;color:var(--dim);font-size:24px}
+.editor .hint{font-size:12px;color:var(--dim);line-height:1.4}
+.editor .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text);text-transform:none;letter-spacing:0}
+.marks{display:flex;gap:6px;flex-wrap:wrap}
+.marks b{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 9px;cursor:pointer;font-size:18px}
+.marks b.on{border-color:var(--gold);background:#3b2a12}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 id="title" class="heavy" spellcheck="false">Patch Notes Bingo</h1>
+    <span class="count" id="count"></span>
+    <select id="presetPick" class="preset-pick edit-only" title="Switch bingo board. Rename the current one by clicking its big title."></select>
+    <button id="presetDel" class="edit-only danger" title="Delete this bingo board from the list" style="display:none">&#128465;</button>
+    <a class="preset-home edit-only" href="./">&#8592; Board</a>
+    <button id="bSettings" class="edit-only">&#9881; Board settings</button>
+    <button id="bShuffle" class="edit-only" title="Fill every empty square with random predictions from the pool">&#127922; Fill randomly</button>
+    <button id="bClear" class="edit-only" title="Move every prediction back to the pool">Clear grid</button>
+    <button id="bResetMarks" title="Unmark every square (keeps the predictions)">&#8634; Reset marks</button>
+    <button id="bMode" class="primary">&#9654; Present</button>
+  </header>
+  <div class="stage" id="stage"><div class="grid heavy" id="grid"></div></div>
+  <div class="poolwrap edit-only" id="poolwrap"><div class="grip" id="grip" title="Drag to resize"></div>
+    <div class="poolbar">
+      <b style="color:var(--cyan)">PREDICTIONS</b>
+      <input id="quickAdd" placeholder="Type a prediction and press Enter (e.g. Minions get nerfed)">
+      <button id="bAddItem" class="primary">+ New prediction</button>
+      <span id="poolCount"></span>
+    </div>
+    <div id="pool"></div>
+  </div>
+</div>
+<div class="banner heavy" id="banner">BINGO!</div>
+
+<div class="editor" id="editor">
+  <span class="x" id="eClose">&times;</span>
+  <h3 id="eHead">Edit square</h3>
+  <label>Prediction</label><textarea id="eText" placeholder="e.g. Minions get nerfed"></textarea>
+  <label>Small note (optional)</label><input id="eNote" placeholder="e.g. again">
+  <div class="two">
+    <div><label>Colour</label><input id="eTint" type="color" value="#7b4dff"></div>
+    <div><label class="chk" style="margin-top:28px"><input id="eNoTint" type="checkbox" checked> no colour</label></div>
+  </div>
+  <label>Background image URL (optional)</label><input id="eImg" placeholder="https://… or tierlist-art/….jpg">
+  <div class="row">
+    <button id="eSave" class="primary">Save</button>
+    <button id="eToPool" title="Take it off the grid, keep it in the pool">&#8595; To pool</button>
+    <button id="eDel" class="danger">Delete</button>
+  </div>
+  <p class="hint">Edit mode: drag predictions between the pool and the grid (dropping on a filled square swaps them), click a square to edit it, right-click to send it back to the pool. Present mode (<b>P</b>): click a square to stamp it.</p>
+</div>
+
+<div class="editor" id="settings">
+  <span class="x" id="sClose">&times;</span>
+  <h3>Board settings</h3>
+  <label>Grid size</label>
+  <select id="sSize"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option><option value="6">6 × 6</option><option value="7">7 × 7</option></select>
+  <label class="chk"><input id="sFree" type="checkbox"> Free square in the middle (odd sizes)</label>
+  <label>Free square text</label><input id="sFreeText" placeholder="FREE">
+  <h4>Stamp</h4>
+  <label>Stamp symbol</label>
+  <div class="marks" id="sMarks"></div>
+  <input id="sMark" placeholder="or type your own (emoji / text)">
+  <div class="two">
+    <div><label>Stamp colour</label><input id="sMarkColor" type="color"></div>
+    <div><label>Win glow / frame</label><input id="sAccent" type="color"></div>
+  </div>
+  <h4>Look</h4>
+  <div class="two">
+    <div><label>Square colour</label><input id="sCell" type="color"></div>
+    <div><label>Free square colour</label><input id="sFreeColor" type="color"></div>
+  </div>
+  <label>Text size (<span id="sTsV"></span>)</label><input id="sTs" type="range" min="0.6" max="1.6" step="0.05">
+  <label>Win banner text</label><input id="sBanner" placeholder="BINGO!">
+  <label class="chk"><input id="sDiag" type="checkbox"> Diagonals count as a bingo</label>
+  <div class="row"><button id="sDone" class="primary">Done</button></div>
+  <p class="hint">Everything here is saved with the board and synced live, like the tierlists.</p>
+</div>
+
+<script>
+/* Bingo board - same pattern as tierlist-blank.html (local state + Firestore live sync + board picker).
+   State: {title,size,free:{on,text},style:{...},items:[{id,t,note,tint,img}],cells:[itemId|null],marked:[bool],pool:[ids]}
+   ?b=<id> = a custom board (config/bingo-b-<id>); no b = the default PoE 2 patch notes board (config/bingo-default). */
+const DEFAULT_ITEMS=[
+ 'Minions get nerfed','Minions get buffed','New ascendancy class','An ascendancy gets reworked','Energy Shield nerfed',
+ 'Crossbow buffs','"This change was not intended"','Over 100 bug fixes','Spirit changes','Loot / drop rate buffs',
+ 'Crafting changes','Trade changes','Performance improvements','Atlas passive tree changes','A boss gets nerfed',
+ 'Movement speed changes','New support gems','Unique items reworked','Charms changed','Flasks changed',
+ 'Ruthless-style change people hate','Patch notes are delayed','Patch notes are longer than expected','Deflection changed','Dodge roll changed',
+ 'Ailment / Freeze changes','Meta build gets hit hard','Campaign gets faster','New endgame mechanic','Monster damage reduced',
+ 'Rare monster mods changed','Waystones changed','Gold costs changed','"We have more to share soon"','Stun / Heavy Stun changes'
+].map((t,i)=>({id:'d'+i,t}));
+const DEFAULT_STYLE={mark:'✕',markColor:'#e0443a',accent:'#c8a25a',cell:'#1d1824',free:'#3b2a12',ts:1,banner:'BINGO!',diag:true};
+const MARKS=['✕','✓','★','●','◯','🔥','💀','👑','💎','🎯'];
+const BOARD=new URLSearchParams(location.search).get('b');
+const KEY=BOARD?'bingo-b-'+BOARD:'bingo-default-v1';
+const $=s=>document.querySelector(s);
+const grid=$('#grid'), pool=$('#pool');
+const presenting=()=>document.body.classList.contains('present');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let S=null;            // the whole board state
+const byId=id=>S.items.find(x=>x.id===id);
+const freeIdx=()=>S.free.on&&S.size%2===1?Math.floor(S.size*S.size/2):-1;
+
+function fresh(){
+  // the default board starts with a random card (24 predictions + the free square)
+  const size=5,n=size*size, items=structuredClone(DEFAULT_ITEMS), bag=items.map(x=>x.id).sort(()=>Math.random()-.5);
+  const cells=Array.from({length:n},(_,i)=>i===Math.floor(n/2)?null:bag.pop());
+  return {title:'Patch Notes Bingo',size,free:{on:true,text:'FREE\n(patch is late)'},
+    style:{...DEFAULT_STYLE},items,cells,marked:Array(n).fill(false),pool:[]};
+}
+function normalize(s){
+  const f=fresh(); s=s&&typeof s==='object'?s:f;
+  s.title=s.title||f.title; s.size=Math.min(7,Math.max(3,+s.size||5));
+  s.free={...f.free,...(s.free||{})}; s.style={...DEFAULT_STYLE,...(s.style||{})};
+  s.items=Array.isArray(s.items)?s.items.filter(x=>x&&x.id):f.items;
+  const n=s.size*s.size;
+  s.cells=Array.from({length:n},(_,i)=>(s.cells||[])[i]??null).map(id=>id&&s.items.some(x=>x.id===id)?id:null);
+  s.marked=Array.from({length:n},(_,i)=>!!(s.marked||[])[i]);
+  const onGrid=new Set(s.cells.filter(Boolean));
+  const order=(s.pool||[]).filter(id=>!onGrid.has(id)&&s.items.some(x=>x.id===id));
+  s.pool=[...order,...s.items.map(x=>x.id).filter(id=>!onGrid.has(id)&&!order.includes(id))];
+  return s;
+}
+
+/* ---------- render ---------- */
+function applyStyle(){
+  const r=document.documentElement.style, st=S.style;
+  r.setProperty('--accent',st.accent); r.setProperty('--mark',st.markColor); r.setProperty('--cell',st.cell);
+  r.setProperty('--free',st.free); r.setProperty('--ts',st.ts);
+  $('#banner').textContent=st.banner||'BINGO!';
+}
+function stampHtml(){const m=S.style.mark||'✕'; return `<div class="stamp">${m==='◯'?'<i class="ring"></i>':`<i>${esc(m)}</i>`}</div>`;}
+function cellEl(i){
+  const d=document.createElement('div'); d.className='cell'; d.dataset.i=i;
+  if(i===freeIdx()){
+    d.classList.add('free');
+    d.innerHTML=`<div class="t">${esc(S.free.text||'FREE').replace(/\n/g,'<br>')}</div>`;
+    return d;
+  }
+  const it=S.cells[i]&&byId(S.cells[i]);
+  if(!it){d.classList.add('empty'); d.innerHTML='<span class="edit-only">+</span>'; return d;}
+  d.dataset.id=it.id;
+  if(it.tint) d.style.setProperty('--tint',it.tint);
+  if(it.img){d.classList.add('img'); d.style.backgroundImage=`url("${it.img.replace(/"/g,'%22')}")`;}
+  d.innerHTML=`<div class="t">${esc(it.t).replace(/\n/g,'<br>')}${it.note?`<span class="nt">${esc(it.note)}</span>`:''}</div>`+stampHtml();
+  d.classList.toggle('marked',!!S.marked[i]);
+  return d;
+}
+function chipEl(it){
+  const d=document.createElement('div'); d.className='chip'; d.dataset.id=it.id;
+  if(it.tint) d.style.setProperty('--tint',it.tint);
+  d.innerHTML=esc(it.t)+(it.note?`<small>${esc(it.note)}</small>`:''); return d;
+}
+function render(){
+  applyStyle();
+  if(document.activeElement!==$('#title')) $('#title').textContent=S.title;
+  grid.innerHTML=''; grid.style.gridTemplateColumns=`repeat(${S.size},1fr)`;
+  for(let i=0;i<S.size*S.size;i++) grid.appendChild(cellEl(i));
+  pool.innerHTML='';
+  S.pool.forEach(id=>{const it=byId(id); if(it) pool.appendChild(chipEl(it));});
+  if(!S.pool.length) pool.innerHTML='<div class="pool-empty">Every prediction is on the grid. Add more above.</div>';
+  $('#poolCount').textContent=`${S.pool.length} in pool · ${S.items.length} total`;
+  layout(); checkWins(false);
+}
+/* square cells sized to the space left by header + pool; text shrinks to fit */
+function layout(){
+  const st=$('#stage'), w=st.clientWidth-40, h=st.clientHeight-20, n=S.size, gap=8;
+  const side=Math.max(120,Math.min(w,h)), cw=(side-20-gap*(n-1))/n;
+  grid.style.width=grid.style.height=side+'px';
+  grid.querySelectorAll('.cell').forEach(c=>{
+    c.style.setProperty('--cw',cw+'px');
+    const t=c.querySelector('.t'); if(!t) return;
+    let fs=cw*0.17*S.style.ts; t.style.fontSize=fs+'px';
+    const max=cw*0.86;
+    while((t.scrollHeight>max||t.scrollWidth>max)&&fs>8){fs-=1;t.style.fontSize=fs+'px';}
+  });
+}
+
+/* ---------- bingo lines ---------- */
+let lastWins=0;
+function lines(){
+  const n=S.size, L=[];
+  for(let r=0;r<n;r++) L.push([...Array(n)].map((_,c)=>r*n+c));
+  for(let c=0;c<n;c++) L.push([...Array(n)].map((_,r)=>r*n+c));
+  if(S.style.diag){L.push([...Array(n)].map((_,k)=>k*n+k)); L.push([...Array(n)].map((_,k)=>k*n+(n-1-k)));}
+  return L;
+}
+const isMarked=i=>i===freeIdx()||(!!S.cells[i]&&S.marked[i]);
+function checkWins(celebrate){
+  const won=lines().filter(l=>l.every(isMarked)), winCells=new Set(won.flat());
+  grid.querySelectorAll('.cell').forEach(c=>c.classList.toggle('win',winCells.has(+c.dataset.i)));
+  const marks=S.cells.filter((id,i)=>id&&S.marked[i]).length, filled=S.cells.filter(Boolean).length;
+  $('#count').innerHTML=`<b>${marks}</b> / ${filled} hit${won.length?` · <b>${won.length}</b> BINGO${won.length>1?'S':''}`:''}`;
+  if(celebrate&&won.length>lastWins){const b=$('#banner'); b.classList.add('show'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('show'),1700);}
+  lastWins=won.length;
+}
+
+/* ---------- save / sync (same contract as the tierlist pages) ---------- */
+let pendingRemote=null, pushTimer=null;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  if(window.syncPush){clearTimeout(pushTimer); pushTimer=setTimeout(()=>window.syncPush(S),250);}
+}
+const busy=()=>drag||$('#editor').classList.contains('show')||$('#settings').classList.contains('show')||(document.activeElement&&(document.activeElement.isContentEditable||/INPUT|TEXTAREA/.test(document.activeElement.tagName)));
+window.applyRemote=s=>{
+  if(!s||!s.items) return;
+  if(busy()){pendingRemote=s;return;}
+  pendingRemote=null; S=normalize(s); render();
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+};
+window.localState=()=>S;
+function flushRemote(){if(pendingRemote) setTimeout(()=>pendingRemote&&window.applyRemote(pendingRemote),0);}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.items) return normalize(s);}catch(e){} return normalize(BOARD?{...fresh(),title:'New Bingo',items:[],free:{on:true,text:'FREE'}}:fresh());}
+
+/* ---------- mode ---------- */
+function setMode(p){
+  document.body.classList.toggle('present',p);
+  $('#bMode').innerHTML=p?'&#9998; Edit':'&#9654; Present';
+  $('#title').contentEditable=p?'false':'true';
+  if(p){closeEditor(); closeSettings();}
+  try{localStorage.setItem(KEY+'-present',p?'1':'');}catch(e){}
+  requestAnimationFrame(layout);
+}
+$('#bMode').onclick=()=>setMode(!presenting());
+
+/* ---------- drag & drop (edit mode) ---------- */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  if(e.button!==0||presenting()) return;
+  const el=e.target.closest('.cell[data-id],.chip'); if(!el) return;
+  drag={el,id:el.dataset.id,from:el.classList.contains('chip')?'pool':+el.dataset.i,x:e.clientX,y:e.clientY,started:false};
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(!drag.started){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5) return;
+    const r=drag.el.getBoundingClientRect(); drag.ox=drag.x-r.left; drag.oy=drag.y-r.top;
+    drag.ghost=drag.el.cloneNode(true); drag.ghost.classList.add('ghost');
+    drag.ghost.style.width=r.width+'px'; drag.ghost.style.height=r.height+'px';
+    document.body.appendChild(drag.ghost); drag.el.classList.add('ph'); drag.started=true;
+  }
+  drag.ghost.style.left=(e.clientX-drag.ox)+'px'; drag.ghost.style.top=(e.clientY-drag.oy)+'px';
+  grid.querySelectorAll('.drop').forEach(c=>c.classList.remove('drop'));
+  const t=document.elementFromPoint(e.clientX,e.clientY), c=t&&t.closest('.cell');
+  if(c&&!c.classList.contains('free')) c.classList.add('drop');
+});
+document.addEventListener('pointerup',e=>{
+  if(!drag) return; const d=drag; drag=null;
+  grid.querySelectorAll('.drop').forEach(c=>c.classList.remove('drop'));
+  if(!d.started){ openEditor(d.id); flushRemote(); return; }
+  d.ghost.remove(); d.el.classList.remove('ph');
+  const t=document.elementFromPoint(e.clientX,e.clientY);
+  const c=t&&t.closest('.cell'), toPool=t&&t.closest('.poolwrap');
+  if(c&&!c.classList.contains('free')) placeAt(d.id,d.from,+c.dataset.i);
+  else if(toPool&&d.from!=='pool') toPoolFrom(d.from);
+  flushRemote();
+});
+function placeAt(id,from,to){
+  if(from===to) return;
+  const prev=S.cells[to], prevMark=S.marked[to];
+  if(from==='pool'){
+    S.pool=S.pool.filter(x=>x!==id);
+    if(prev) S.pool.unshift(prev);
+    S.cells[to]=id; S.marked[to]=false;
+  }else{                                   // grid -> grid: swap (marks travel with the prediction)
+    S.cells[to]=id; S.marked[to]=S.marked[from];
+    S.cells[from]=prev; S.marked[from]=prev?prevMark:false;
+  }
+  render(); save();
+}
+function toPoolFrom(i){const id=S.cells[i]; if(!id) return; S.cells[i]=null; S.marked[i]=false; S.pool.unshift(id); render(); save();}
+document.addEventListener('contextmenu',e=>{
+  const c=e.target.closest('.cell[data-id]'); if(!c||presenting()) return; e.preventDefault(); toPoolFrom(+c.dataset.i);
+});
+
+/* click: present = stamp; edit on an empty square = new prediction right there */
+grid.addEventListener('click',e=>{
+  const c=e.target.closest('.cell'); if(!c||c.classList.contains('free')) return;
+  const i=+c.dataset.i;
+  if(presenting()){
+    if(!S.cells[i]) return;
+    S.marked[i]=!S.marked[i]; c.classList.toggle('marked',S.marked[i]); checkWins(S.marked[i]); save(); return;
+  }
+  if(!S.cells[i]) openEditor(null,i);
+});
+
+/* ---------- square editor ---------- */
+const ed=$('#editor'); let editing=null, editSlot=null;
+function openEditor(id,slot=null){
+  closeSettings();
+  editing=id; editSlot=slot; const it=byId(id)||{t:'',note:'',tint:'',img:''};
+  $('#eHead').textContent=byId(id)?'Edit prediction':'New prediction';
+  $('#eText').value=it.t; $('#eNote').value=it.note||''; $('#eImg').value=it.img||'';
+  $('#eTint').value=it.tint||'#7b4dff'; $('#eNoTint').checked=!it.tint;
+  $('#eDel').style.display=$('#eToPool').style.display=byId(id)?'':'none';
+  $('#eToPool').style.display=byId(id)&&S.cells.includes(id)?'':'none';
+  ed.classList.add('show'); setTimeout(()=>$('#eText').focus(),50);
+}
+function closeEditor(){ed.classList.remove('show'); editing=null; editSlot=null; flushRemote();}
+$('#eClose').onclick=closeEditor;
+$('#eTint').addEventListener('input',()=>$('#eNoTint').checked=false);
+$('#eSave').onclick=()=>{
+  const t=$('#eText').value.trim(); if(!t){$('#eText').focus(); return;}
+  const vals={t,note:$('#eNote').value.trim(),tint:$('#eNoTint').checked?'':$('#eTint').value,img:$('#eImg').value.trim()};
+  let it=byId(editing);
+  if(it) Object.assign(it,vals);
+  else{it={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),...vals}; S.items.push(it);
+    if(editSlot!==null&&!S.cells[editSlot]){S.cells[editSlot]=it.id; S.marked[editSlot]=false;} else S.pool.unshift(it.id);}
+  closeEditor(); render(); save();
+};
+$('#eToPool').onclick=()=>{const i=S.cells.indexOf(editing); closeEditor(); if(i>=0) toPoolFrom(i);};
+$('#eDel').onclick=()=>{
+  if(!confirm('Delete "'+$('#eText').value+'"?')) return;
+  const id=editing, i=S.cells.indexOf(id);
+  if(i>=0){S.cells[i]=null; S.marked[i]=false;}
+  S.items=S.items.filter(x=>x.id!==id); S.pool=S.pool.filter(x=>x!==id);
+  closeEditor(); render(); save();
+};
+ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault(); $('#eSave').click();}});
+
+/* ---------- quick add + toolbar ---------- */
+$('#quickAdd').addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return; e.preventDefault();
+  const t=e.target.value.trim(); if(!t) return;
+  const it={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t};
+  S.items.push(it); S.pool.unshift(it.id); e.target.value=''; render(); save();
+});
+$('#bAddItem').onclick=()=>openEditor(null);
+$('#bShuffle').onclick=()=>{
+  const fi=freeIdx(), empty=S.cells.map((id,i)=>!id&&i!==fi?i:-1).filter(i=>i>=0);
+  const bag=[...S.pool].sort(()=>Math.random()-.5);
+  empty.forEach(i=>{const id=bag.pop(); if(id){S.cells[i]=id; S.marked[i]=false;}});
+  S.pool=S.pool.filter(id=>!S.cells.includes(id)); render(); save();
+};
+$('#bClear').onclick=()=>{
+  if(!confirm('Move every prediction back to the pool?')) return;
+  S.pool=[...S.cells.filter(Boolean),...S.pool]; S.cells=S.cells.map(()=>null); S.marked=S.marked.map(()=>false); render(); save();
+};
+$('#bResetMarks').onclick=()=>{
+  if(!S.marked.some(Boolean)) return;
+  if(!confirm('Unmark every square?')) return;
+  S.marked=S.marked.map(()=>false); render(); save();
+};
+$('#title').addEventListener('input',e=>{S.title=e.target.textContent.trim(); save(); window.registryRename&&window.registryRename(S.title);});
+$('#title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}});
+
+/* ---------- settings ---------- */
+const sp=$('#settings');
+function openSettings(){
+  closeEditor();
+  const st=S.style;
+  $('#sSize').value=S.size; $('#sFree').checked=S.free.on; $('#sFreeText').value=S.free.text;
+  $('#sMark').value=MARKS.includes(st.mark)?'':st.mark; $('#sMarkColor').value=st.markColor; $('#sAccent').value=st.accent;
+  $('#sCell').value=st.cell; $('#sFreeColor').value=st.free; $('#sTs').value=st.ts; $('#sTsV').textContent=Math.round(st.ts*100)+'%';
+  $('#sBanner').value=st.banner; $('#sDiag').checked=st.diag;
+  $('#sMarks').innerHTML=MARKS.map(m=>`<b class="${m===st.mark?'on':''}" data-m="${esc(m)}">${esc(m)}</b>`).join('');
+  sp.classList.add('show');
+}
+function closeSettings(){sp.classList.remove('show'); flushRemote();}
+$('#bSettings').onclick=openSettings; $('#sClose').onclick=$('#sDone').onclick=closeSettings;
+function resize(n){
+  if(n===S.size) return;
+  const old=S.size, cells=Array(n*n).fill(null), marked=Array(n*n).fill(false), spill=[];
+  for(let r=0;r<old;r++) for(let c=0;c<old;c++){
+    const id=S.cells[r*old+c]; if(!id) continue;
+    if(r<n&&c<n){cells[r*n+c]=id; marked[r*n+c]=S.marked[r*old+c];} else spill.push(id);
+  }
+  S.size=n; S.cells=cells; S.marked=marked; S.pool=[...spill,...S.pool];
+}
+function settingsChanged(){
+  resize(+$('#sSize').value);
+  S.free.on=$('#sFree').checked; S.free.text=$('#sFreeText').value||'FREE';
+  const fi=freeIdx(); if(fi>=0&&S.cells[fi]){S.pool.unshift(S.cells[fi]); S.cells[fi]=null; S.marked[fi]=false;}
+  const st=S.style;
+  if($('#sMark').value.trim()){st.mark=$('#sMark').value.trim(); $('#sMarks').querySelectorAll('b').forEach(b=>b.classList.remove('on'));}
+  st.markColor=$('#sMarkColor').value; st.accent=$('#sAccent').value; st.cell=$('#sCell').value; st.free=$('#sFreeColor').value;
+  st.ts=+$('#sTs').value; $('#sTsV').textContent=Math.round(st.ts*100)+'%';
+  st.banner=$('#sBanner').value||'BINGO!'; st.diag=$('#sDiag').checked;
+  render(); save();
+}
+sp.addEventListener('input',settingsChanged); sp.addEventListener('change',settingsChanged);
+$('#sMarks').addEventListener('click',e=>{
+  const b=e.target.closest('b'); if(!b) return;
+  S.style.mark=b.dataset.m; $('#sMark').value='';
+  $('#sMarks').querySelectorAll('b').forEach(x=>x.classList.toggle('on',x===b)); render(); save();
+});
+
+/* ---------- keys, resize, pool height ---------- */
+document.addEventListener('keydown',e=>{
+  const typing=e.target.isContentEditable||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if(typing){if(e.key==='Escape') e.target.blur(); return;}
+  if(e.key==='p'||e.key==='P') $('#bMode').click();
+  if(e.key==='Escape'){closeEditor(); closeSettings();}
+});
+addEventListener('resize',layout);
+(()=>{
+  const pw=$('#poolwrap'), g=$('#grip');
+  const setH=h=>{h=Math.max(60,Math.min(innerHeight-200,h)); pw.style.height=h+'px'; layout(); return h;};
+  try{const h=+localStorage.getItem(KEY+'-poolh'); if(h) setH(h);}catch(e){}
+  g.addEventListener('pointerdown',e=>{
+    e.preventDefault(); e.stopPropagation(); g.setPointerCapture(e.pointerId); g.classList.add('on');
+    const move=ev=>setH(innerHeight-ev.clientY);
+    const up=()=>{g.classList.remove('on'); g.removeEventListener('pointermove',move); g.removeEventListener('pointerup',up);
+      try{localStorage.setItem(KEY+'-poolh',Math.round(pw.getBoundingClientRect().height));}catch(e){}};
+    g.addEventListener('pointermove',move); g.addEventListener('pointerup',up);
+  });
+  g.addEventListener('dblclick',()=>{pw.style.height=''; layout(); try{localStorage.removeItem(KEY+'-poolh');}catch(e){}});
+})();
+
+S=load(); render();
+let startPresent=false; try{startPresent=!!localStorage.getItem(KEY+'-present');}catch(e){}
+setMode(startPresent);
+</script>
+
+<!-- Live sync (only on the hosted https page / localhost): config/bingo-default or config/bingo-b-<id>
+     in the pipeline's Firestore, same Google sign-in + allowlist as the board and the tierlists. -->
+<div id="sync" class="sync"></div>
+<style>
+.sync{position:fixed;left:12px;bottom:10px;z-index:80;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;
+  background:#000c;border:1px solid var(--line);border-radius:20px;padding:5px 12px;color:var(--dim)}
+.sync:empty{display:none}
+.sync .dot{width:9px;height:9px;border-radius:50%;background:#555}
+.sync.live .dot{background:#3ddc6a;box-shadow:0 0 8px #3ddc6a}
+.sync.warn .dot{background:#e8a33a}
+.sync button{padding:4px 10px;font-size:13px}
+.present .sync.live{opacity:0}
+.present .sync.live:hover{opacity:1}
+</style>
+<script type="module">
+if(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+  const el=document.getElementById('sync');
+  const show=(cls,html)=>{el.className='sync '+cls; el.innerHTML='<span class="dot"></span>'+html;};
+  show('','Connecting…');
+  try{
+    const V='https://www.gstatic.com/firebasejs/10.13.2/';
+    const {initializeApp}=await import(V+'firebase-app.js');
+    const {getFirestore,doc,onSnapshot,setDoc,serverTimestamp}=await import(V+'firebase-firestore.js');
+    const {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged}=await import(V+'firebase-auth.js');
+    // Same public web config as the pipeline board (index.html); access is gated by Firestore rules + allowlist.
+    const app=initializeApp({
+      apiKey:'AIzaSyCHyVL3XBiqnKRqK1gRIml0EYDnB3A8d6U',
+      authDomain:'ghazzy-video-pipeline-8ecd4.firebaseapp.com',
+      projectId:'ghazzy-video-pipeline-8ecd4',
+      storageBucket:'ghazzy-video-pipeline-8ecd4.firebasestorage.app',
+      messagingSenderId:'889310513985',
+      appId:'1:889310513985:web:faac82e551a72345d86fc0',
+    });
+    const db=getFirestore(app), auth=getAuth(app);
+    const b=new URLSearchParams(location.search).get('b');
+    const ref=doc(db,'config',b?'bingo-b-'+b:'bingo-default');
+    let lastSent=null, unsub=null;
+    const fail=err=>{
+      const m=String(err&&err.message||err);
+      window.syncPush=null;
+      show('warn',m.includes('insufficient permissions')?'Not on the allowlist — changes stay on this PC':'Sync error — changes stay on this PC');
+      console.error('[bingo sync]',err);
+    };
+    const signInUi=()=>{
+      show('warn','Not synced <button id="syncIn">Sign in with Google</button>');
+      document.getElementById('syncIn').onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(fail);
+    };
+    onAuthStateChanged(auth,user=>{
+      if(unsub){unsub();unsub=null;}
+      if(!user){window.syncPush=null; return signInUi();}
+      window.syncPush=s=>{
+        const json=JSON.stringify(s); if(json===lastSent) return;
+        lastSent=json;
+        setDoc(ref,{state:json,by:user.email||'',at:serverTimestamp()}).catch(fail);
+      };
+      if(!window.__regSub){
+        // Shared list of bingo boards (names, custom boards) - read by the picker in the header.
+        const regRef=doc(db,'config','bingo-boards');
+        window.__regSub=onSnapshot(regRef,s=>window.applyRegistry&&window.applyRegistry(s.exists()?(s.data().boards||[]):[]),()=>{});
+        window.registrySave=boards=>setDoc(regRef,{boards,by:user.email||'',at:serverTimestamp()}).catch(fail);
+      }
+      unsub=onSnapshot(ref,snap=>{
+        show('live','Live');
+        if(!snap.exists()){ window.syncPush(window.localState()); return; }   // first ever: seed from this browser
+        const json=snap.data().state; if(!json||json===lastSent) return;
+        lastSent=json;
+        try{ window.applyRemote(JSON.parse(json)); }catch(e){ console.error(e); }
+      },fail);
+    });
+  }catch(err){ show('warn','Offline — changes stay on this PC'); console.error(err); }
+}
+</script>
+<script>
+/* Bingo board picker: the default board + custom ones (bingo.html?b=<id>), names in config/bingo-boards. */
+(()=>{
+  const DEF=[{id:'default',name:'Patch Notes Bingo'}];
+  const b=new URLSearchParams(location.search).get('b'), cur=b||'default';
+  const sel=document.getElementById('presetPick'), del=document.getElementById('presetDel');
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const url=x=>'bingo.html'+(x.b?'?b='+encodeURIComponent(x.b):'');
+  let boards=DEF.map(x=>({...x}));
+  if(b) boards.push({id:b,name:document.getElementById('title').textContent.trim()||'New Bingo',b});
+  function draw(){
+    sel.innerHTML=boards.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+'<option value="__new">+ New bingo board</option>';
+    sel.value=cur; del.style.display=boards.some(x=>x.id===cur&&x.b)?'':'none';
+  }
+  const push=()=>window.registrySave&&window.registrySave(boards);
+  window.applyRegistry=list=>{
+    const m=new Map(DEF.map(x=>[x.id,{...x}]));
+    if(b&&!list.some(x=>x.id===b)) m.set(b,boards.find(x=>x.id===b));
+    list.forEach(x=>m.set(x.id,{...(m.get(x.id)||{}),...x}));
+    boards=[...m.values()].filter(Boolean); draw();
+  };
+  let t=null;
+  window.registryRename=name=>{
+    const x=boards.find(y=>y.id===cur); if(!x||!name||x.name===name) return;
+    x.name=name; draw(); clearTimeout(t); t=setTimeout(push,600);
+  };
+  sel.onchange=()=>{
+    if(sel.value==='__new'){
+      const id='g'+Date.now().toString(36);
+      boards.push({id,name:'New Bingo',b:id}); push();
+      setTimeout(()=>location.href='bingo.html?b='+id,300); return;
+    }
+    const x=boards.find(y=>y.id===sel.value); if(x) location.href=url(x);
+  };
+  del.onclick=()=>{
+    const x=boards.find(y=>y.id===cur);
+    if(!x||!x.b||!confirm('Remove "'+x.name+'" from the bingo list?')) return;
+    boards=boards.filter(y=>y.id!==cur); push(); setTimeout(()=>location.href='bingo.html',300);
+  };
+  draw();
+})();
+</script>
+</body>
+</html>
