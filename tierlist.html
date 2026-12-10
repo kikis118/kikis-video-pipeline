@@ -409,10 +409,11 @@ if(location.protocol==='https:'||location.hostname==='localhost'||location.hostn
 (()=>{
   const DEF=[{id:'blank',name:'Blank tierlist',page:'tierlist-blank.html'},
              {id:'poe2-leagues',name:'PoE 2 Leagues (before 1.0)',page:'tierlist-poe2-leagues.html'},
+             {id:'poe2-minions-1.0',name:'PoE 2 1.0 Minion Builds',page:'tierlist-poe2-minions.html'},
              {id:'3.30',name:'PoE 3.30 Minion Builds',page:'tierlist.html'}];
   const file=location.pathname.split('/').pop()||'tierlist-blank.html';
   const b=new URLSearchParams(location.search).get('b');
-  const cur=b||({'tierlist-poe2-leagues.html':'poe2-leagues','tierlist.html':'3.30'}[file]||'blank');
+  const cur=b||({'tierlist-poe2-leagues.html':'poe2-leagues','tierlist-poe2-minions.html':'poe2-minions-1.0','tierlist.html':'3.30'}[file]||'blank');
   const sel=document.getElementById('presetPick'), del=document.getElementById('presetDel');
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const url=x=>x.page+(x.b?'?b='+encodeURIComponent(x.b):'');

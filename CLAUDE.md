@@ -324,6 +324,14 @@ to `index.html`. Still no build step.
   Mentor key art from the user's 1.0 asset folder). `ART[id]` is looked up in `paint()` so boards
   already saved in Firestore without `img` still get the art; the SVG emblem shrinks to a corner mark.
 
+- `tierlist-poe2-minions.html` (added 2026-12-10): "PoE 2 1.0 Minion Builds" preset, a copy of the
+  leagues page with Ghazzy's starting placement (`DEFAULT_PLACED`, rest in `???`), doc
+  `config/tierlist-poe2-minions-1.0`. Art = official ascendancy illustrations from poe2db.tw
+  (`BaseClassIllustrations/*Ascendancy.webp`) cropped to `tierlist-art/m10-*.jpg`. Only real 1:1 ascendancy
+  builds name one (Gemling, Chayula, Varashta, Spiritwalker, Smith of Kitava); the rest keep generic subtitles
+  and the art is just mood - the user asked for generic over guessed (and no Knight). The registry script
+  patches its picker too.
+
 ## Bingo (`bingo.html`, added 2026-12-07)
 
 "🎲 Open bingo" in the To-Do Videos menu. Same pattern as `tierlist-blank.html` (localStorage +
