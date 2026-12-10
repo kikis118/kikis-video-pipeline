@@ -74,14 +74,36 @@ body:not(.present) #bMode{opacity:1}
 .editor .x{position:absolute;right:16px;top:12px;cursor:pointer;color:var(--dim);font-size:24px}
 .danger{border-color:#7a2d2d;color:#ff9b9b}
 .preset-pick{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;cursor:pointer}.preset-pick:hover{border-color:var(--gold)}.preset-home{color:var(--dim);text-decoration:none;font-size:14px}.preset-home:hover{color:var(--gold2)}
-.hnote{color:var(--dim);font-size:13px;font-style:italic;align-self:center;max-width:260px}
+/* PoE-flavoured cards (this preset only): dark carved stone, thin gold frame with corner studs,
+   Cinzel caps like PoE's item names, emblem engraved in gold tinted by the card colour. */
+.card.emb{border-radius:3px;outline:none;
+  background:
+   radial-gradient(ellipse 70% 90% at 72% 50%,color-mix(in srgb,var(--glow) 30%,#0000),#0000 70%),
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+   linear-gradient(180deg,#1f1a16,#0d0b0a)!important;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #8a6d3b,inset 0 0 0 4px #0008,inset 0 0 0 5px #c8a25a55,inset 0 0 26px #000,0 3px 10px #000b}
+.card.emb::before{background:none}
+.card.emb::after{background:
+   radial-gradient(circle at 7px 7px,#e8c77a 0 2px,#0000 3px),radial-gradient(circle at calc(100% - 7px) 7px,#e8c77a 0 2px,#0000 3px),
+   radial-gradient(circle at 7px calc(100% - 7px),#e8c77a 0 2px,#0000 3px),radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#e8c77a 0 2px,#0000 3px),
+   linear-gradient(90deg,#0000 8%,#c8a25a66 50%,#0000 92%) top/100% 1px no-repeat,
+   linear-gradient(90deg,#0000 8%,#c8a25a66 50%,#0000 92%) bottom/100% 1px no-repeat,
+   radial-gradient(ellipse at 50% 50%,#0000 40%,#0008 100%)}
+.card.emb .tex{display:none}
+.card.emb .logo{color:color-mix(in srgb,#e2c27a 70%,var(--glow));opacity:.3;height:125%;right:2%;
+  filter:drop-shadow(0 0 5px var(--glow)) drop-shadow(0 2px 0 #000)}
+.card.emb .logo2{opacity:.05}
+.card.emb .n{font-family:"Cinzel","Fontin SmallCaps","Trajan Pro",Georgia,serif;font-weight:900;letter-spacing:.5px;
+  color:#e9d3a0;text-shadow:0 1px 0 #000,0 2px 6px #000,0 0 18px color-mix(in srgb,var(--glow) 55%,#0000)}
+.card.emb:hover{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #f0d28c,inset 0 0 0 5px #f0d28c55,inset 0 0 26px #000,0 0 14px #c8a25a66}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="app">
   <header>
     <h1 id="title" class="heavy" spellcheck="false">Minion builds for 1.0</h1>
-    <span class="hnote">Tier list · pre skill-tree · Personal preferential &quot;unbiased&quot; take</span>
     <select id="presetPick" class="preset-pick edit-only" title="Switch tierlist. Rename the current one by clicking its big title."></select>
     <button id="presetDel" class="edit-only danger" title="Delete this tierlist from the list" style="display:none">&#128465;</button>
     <a class="preset-home edit-only" href="./">&#8592; Board</a>
@@ -176,6 +198,8 @@ function fit(d){
   while(n.scrollWidth>max&&s>10){s-=1;n.style.fontSize=s+'px';}
   d.querySelector('.a').style.fontSize=Math.max(10,d.clientWidth/17)+'px';
 }
+/* Cinzel loads async: re-fit names once it is in. */
+if(document.fonts) document.fonts.ready.then(()=>document.querySelectorAll('.card').forEach(fit));
 function cardEl(b){const d=document.createElement('div');d.className='card';d.dataset.id=b.id;paint(d,b);return d;}
 
 /* state */
