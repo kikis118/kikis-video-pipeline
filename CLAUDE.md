@@ -325,12 +325,11 @@ to `index.html`. Still no build step.
   already saved in Firestore without `img` still get the art; the SVG emblem shrinks to a corner mark.
 
 - `tierlist-poe2-minions.html` (added 2026-12-10): "PoE 2 1.0 Minion Builds" preset, a copy of the
-  leagues page with Ghazzy's starting placement (`DEFAULT_PLACED`, rest in `???`), doc
-  `config/tierlist-poe2-minions-1.0`. Art = official ascendancy illustrations from poe2db.tw
-  (`BaseClassIllustrations/*Ascendancy.webp`) cropped to `tierlist-art/m10-*.jpg`. Only real 1:1 ascendancy
-  builds name one (Gemling, Chayula, Varashta, Spiritwalker, Smith of Kitava); the rest keep generic subtitles
-  and the art is just mood - the user asked for generic over guessed (and no Knight). The registry script
-  patches its picker too.
+  leagues page. Starts with every card untiered (Ghazzy tierlists it on video). Short names, no subtitles,
+  no ascendancy art: the user rejected the ascendancy backgrounds as all wrong, so each card is a generic
+  drawn SVG emblem (`EMBLEMS`, keyed `m10-*`). Skitter Stones + Living Weapon are ONE card. Doc
+  `config/tierlist-poe2-minions-1.0-v2` / key `...-v2` (v1 held the rejected pre-placed version). No Knight.
+  The registry script patches its picker too.
 
 ## Bingo (`bingo.html`, added 2026-12-07)
 

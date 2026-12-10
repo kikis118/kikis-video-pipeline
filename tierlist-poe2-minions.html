@@ -108,35 +108,31 @@ body:not(.present) #bMode{opacity:1}
 </div>
 
 <script>
-/* PoE 2 1.0 minion builds preset (copy of tierlist-poe2-leagues.html). Art: official ascendancy
-   illustrations (poe2db.tw BaseClassIllustrations) cropped to tierlist-art/m10-*.jpg; for entries that
-   aren't one ascendancy the subtitle stays generic and the art is just mood.
+/* PoE 2 1.0 minion builds preset (copy of tierlist-poe2-leagues.html). No ascendancy art (the user
+   rejected it): every card is a generic drawn emblem. Starts untiered - Ghazzy tierlists it on video.
    Generic tierlist template: every card is {id, n: name, sub: subtitle, tint, img?}.
    New preset = copy this file, change DEFAULT_CARDS, KEY, the title and the Firestore doc id. */
 const DEFAULT_CARDS=[
- ['m10-gemling','Gemling Unearth / Zombie','Gemling Legionnaire · Mercenary','#7fdc5a'],
- ['m10-varashta','Disciple of Varashta','Sorceress ascendancy','#4aa8ff'],
- ['m10-spiritwalker','Spiritwalker','Huntress ascendancy · companions','#3ddc9a'],
- ['m10-chonk','Chonk Reaver','Acolyte of Chayula · Monk','#b06bff'],
- ['m10-spectres','Spectres','Bind Spectre','#8f9cff'],
- ['m10-legion','Infernal Legion','Tamed Beast or Spectre variants','#ff7a3d'],
- ['m10-packleader','Packleader','Companion pack','#c9a46a'],
- ['m10-skitter','Skitter Stones','Skittering Stone minions','#b8a58a'],
- ['m10-livingweapon','Living Weapon','Smith of Kitava · Warrior','#ff5a4a'],
- ['m10-nightmare','Nightmare "minions"','Nightmare build','#5ab8ff'],
- ['m10-squire','Squire','Summon Squire (BIG "?")','#e0c060'],
- ['m10-lightless','Lightless Stalker','Watcher in the Dark','#9adf4a'],
- ['m10-raging','Raging Spirit','Raging Spirits','#ff4a6a'],
-].map(([id,n,sub,tint])=>({id,n,sub,tint,img:'tierlist-art/'+id+'.jpg'}));
+ ['m10-gemling','Gemling Zombies','#7fdc5a'],
+ ['m10-varashta','Disciple of Varashta','#4aa8ff'],
+ ['m10-spiritwalker','Spiritwalker','#3ddc9a'],
+ ['m10-chonk','Chonk Reaver','#b06bff'],
+ ['m10-spectres','Spectres','#8f9cff'],
+ ['m10-legion','Infernal Legion','#ff7a3d'],
+ ['m10-packleader','Packleader','#c9a46a'],
+ ['m10-skitter','Skitter / Living Weapon','#ff5a4a'],
+ ['m10-nightmare','Nightmare Minions','#5ab8ff'],
+ ['m10-squire','Squire','#e0c060'],
+ ['m10-lightless','Lightless Stalker','#9adf4a'],
+ ['m10-raging','Raging Spirits','#ff4a6a'],
+].map(([id,n,tint])=>({id,n,sub:'',tint}));
 const DEFAULT_BUILDS=DEFAULT_CARDS;
 /* Official key art (tierlist-art/, cropped from GGG press kits + the 1.0 asset pack). Looked up by
    card id so boards already saved in Firestore (cards stored without img) get the art too. */
-const ART=Object.fromEntries(DEFAULT_CARDS.map(c=>[c.id,c.img]));
+const ART={};
 const TIER_COLORS=['#ff7f7f','#ffbf7f','#ffdf7f','#ffff7f','#bfff7f','#7fff7f','#7fffff','#7fbfff','#bf7fbf','#cfcfcf'];
-const DEFAULT_TIERS=[['S','#ff7f7f'],['A','#ffbf7f'],['B','#ffdf7f'],['C','#ffff7f'],['???','#cfcfcf']];
-/* Ghazzy's starting placement (pre skill-tree); everything not listed goes to ??? */
-const DEFAULT_PLACED={S:['m10-gemling'],A:['m10-varashta','m10-spiritwalker','m10-chonk']};
-const KEY='poe2-minions-1.0-tierlist-v1';
+const DEFAULT_TIERS=[['S','#ff7f7f'],['A','#ffbf7f'],['B','#ffdf7f'],['C','#ffff7f'],['D','#bfff7f']];
+const KEY='poe2-minions-1.0-tierlist-v2';
 
 let builds=[];
 const byId=id=>builds.find(b=>b.id===id);
@@ -147,16 +143,22 @@ const presenting=()=>document.body.classList.contains('present');
 /* cards */
 /* Hand-drawn league emblems (stroke = currentColor). Keyed by card id; custom cards get none. */
 const EMBLEMS={
- ea01:'<path d="M50 6 88 20v28c0 24-17 40-38 46C29 88 12 72 12 48V20Z"/><path d="M50 22v52M32 40h36"/><circle cx="50" cy="40" r="9"/>',
- doth:'<path d="M14 70a36 36 0 0 1 72 0"/><path d="M50 22v-12M24 33l-8-8M76 33l8-8M12 52H2M88 52h10"/><path d="M20 92 82 14"/><path d="M82 14l-14 4 10 10Z" fill="currentColor"/><path d="M6 70h88"/>',
- rota:'<path d="M50 4 42 30l12 10-16 22 14 14-6 20"/><ellipse cx="50" cy="50" rx="34" ry="16"/><circle cx="50" cy="50" r="8" fill="currentColor"/>',
- fotv:'<path d="M8 90h84M16 90V76h68v14M24 76V62h52v14M32 62V48h36v14M40 48V34h20v14"/><path d="M46 34V22h8v12"/><path d="M50 22V8M42 14l8-6 8 6"/>',
- roa:'<path d="M30 92 22 22 50 6l28 16-8 70Z"/><path d="M42 30v42M42 30l14 10-14 10 16 22"/><path d="M34 24l-4-6M66 24l4-6"/>',
- fr:'<circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="30"/><path d="M50 20 76 65H24Z"/><path d="M50 80 24 35h52Z"/><circle cx="50" cy="6" r="3" fill="currentColor"/><circle cx="12" cy="72" r="3" fill="currentColor"/><circle cx="88" cy="72" r="3" fill="currentColor"/>',
+ 'm10-gemling':'<path d="M30 92V56l-6-18 6-4 8 14V20l6-2 4 2v24-30l6-2 6 2v30-24l6-2 4 2v34l8-12 6 4-12 24v32Z"/><path d="M10 92h80"/>',
+ 'm10-varashta':'<path d="M14 62h56c8 0 16-6 18-14-8 2-12 6-18 6"/><path d="M14 62c4 10 14 14 28 14s22-4 26-14"/><path d="M42 52c-8-10 6-16 0-26s8-14 6-20"/><path d="M34 84h16"/>',
+ 'm10-spiritwalker':'<path d="M50 8c-24 22-26 52-2 84 24-32 22-62 2-84Z"/><path d="M50 18v74M50 40l-12-8M50 54l-14-8M50 68l-12-8M50 40l12-8M50 54l14-8M50 68l12-8"/>',
+ 'm10-chonk':'<path d="M6 50c18-24 70-24 88 0-18 24-70 24-88 0Z"/><circle cx="50" cy="50" r="14"/><circle cx="50" cy="50" r="5" fill="currentColor"/><path d="M50 10v10M50 80v10"/>',
+ 'm10-spectres':'<path d="M24 90V44a26 26 0 0 1 52 0v46l-9-8-8 8-9-8-9 8-8-8Z"/><circle cx="40" cy="46" r="5"/><circle cx="60" cy="46" r="5"/>',
+ 'm10-legion':'<path d="M50 6c6 20 28 28 28 54a28 28 0 0 1-56 0c0-14 8-20 12-28 2 10 6 14 10 14-4-16 0-28 6-40Z"/><path d="M50 92c-10 0-14-8-14-14 0-8 8-12 10-20 6 8 18 12 18 22 0 8-6 12-14 12Z"/>',
+ 'm10-packleader':'<ellipse cx="50" cy="66" rx="20" ry="16"/><ellipse cx="22" cy="44" rx="8" ry="11"/><ellipse cx="40" cy="28" rx="8" ry="11"/><ellipse cx="60" cy="28" rx="8" ry="11"/><ellipse cx="78" cy="44" rx="8" ry="11"/>',
+ 'm10-skitter':'<path d="M14 84 8 64l12-16 22-4 16 12 2 20-18 12Z"/><path d="M92 8 52 48M84 8h8v8M46 42l12 12M40 60l-6 6"/>',
+ 'm10-nightmare':'<path d="M66 10A40 40 0 1 0 90 66 32 32 0 0 1 66 10Z"/><path d="M30 54c6-6 14-6 20 0-6 6-14 6-20 0Z"/><circle cx="40" cy="54" r="2.5" fill="currentColor"/>',
+ 'm10-squire':'<path d="M50 6 86 18v30c0 22-16 38-36 46C30 86 14 70 14 48V18Z"/><path d="M50 18v66M24 42h52"/>',
+ 'm10-lightless':'<path d="M50 8 92 86H8Z"/><path d="M28 62c12-14 32-14 44 0-12 14-32 14-44 0Z"/><circle cx="50" cy="62" r="6" fill="currentColor"/>',
+ 'm10-raging':'<path d="M30 92V76c-10-6-14-16-12-28 2-18 16-28 32-28s30 10 32 28c2 12-2 22-12 28v16Z"/><circle cx="38" cy="52" r="7"/><circle cx="62" cy="52" r="7"/><path d="M40 20c-2-8 2-12 6-16M60 20c2-8-2-12-6-16M50 18V6"/>',
 };
 const svg=(id,cls)=>EMBLEMS[id]?`<svg class="${cls}" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${EMBLEMS[id]}</svg>`:'';
 function paint(d,b){
-  const t=b.tint||'#7b4dff', img=b.img||ART[b.id];
+  const t=b.tint||'#7b4dff', img=b.img&&!b.img.includes('tierlist-art/m10-')?b.img:null;
   d.style.backgroundImage=img?`url("${img}")`:`radial-gradient(circle at 80% 50%,${t}99,#0000 58%),radial-gradient(circle at 12% 20%,${t}55,#0000 50%),linear-gradient(135deg,#2a2233,#0e0b12)`;
   d.style.backgroundPosition='center';
   d.style.setProperty('--tint',img?`color-mix(in srgb,${t} 22%,#fff)`:'#ffffff');
@@ -215,10 +217,7 @@ window.applyRemote=s=>{
 };
 window.localState=()=>snapshot();
 function flushRemote(){ if(pendingRemote) setTimeout(()=>pendingRemote&&window.applyRemote(pendingRemote),0); }
-function fresh(){
-  const placed=new Set(Object.values(DEFAULT_PLACED).flat());
-  return {tiers:DEFAULT_TIERS.map(([l,c])=>({label:l,color:c,ids:l==='???'?DEFAULT_CARDS.map(x=>x.id).filter(i=>!placed.has(i)):(DEFAULT_PLACED[l]||[]).slice()}))};
-}
+function fresh(){return {tiers:DEFAULT_TIERS.map(([l,c])=>({label:l,color:c,ids:[]}))};}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.tiers) return s;}catch(e){} return fresh();}
 
 /* mode */
@@ -387,7 +386,7 @@ if(location.protocol==='https:'||location.hostname==='localhost'||location.hostn
       appId:'1:889310513985:web:faac82e551a72345d86fc0',
     });
     const db=getFirestore(app), auth=getAuth(app);
-    const ref=doc(db,'config','tierlist-poe2-minions-1.0');
+    const ref=doc(db,'config','tierlist-poe2-minions-1.0-v2');
     let lastSent=null, unsub=null;
     const fail=err=>{
       const m=String(err&&err.message||err);
