@@ -493,6 +493,13 @@
     display: flex; align-items: center; gap: 10px;
     padding: 10px 20px; font-size: 13px; font-weight: 600;
   }
+  .drive-auth-banner .da-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .drive-auth-banner .da-cmd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .drive-auth-banner code {
+    background: rgba(0,0,0,.35); color: var(--text); padding: 5px 8px; border-radius: 4px;
+    font-family: Consolas, monospace; font-weight: 400; user-select: all; overflow-wrap: anywhere;
+  }
+  .drive-auth-banner .da-after { font-weight: 400; }
   .drive-auth-banner.warn { background: #4a3d1a; color: var(--warn); }
   .drive-auth-banner.expired {
     background: #4a1c1c; color: var(--danger);
@@ -2545,6 +2552,9 @@
     // app's own driveUpload.js/checkDriveAuthAge.js already make for a
     // token from before this tracking existed (or, before this specific
     // webapp feature has even reached the rig yet via Check-for-Updates).
+    // Full path on purpose: works from any folder, in cmd and PowerShell.
+    var DRIVE_AUTH_COMMAND = 'node "T:\\Git Script - Kikis\\clip-tool\\app\\scripts\\authorizeDrive.js"';
+    var driveAuthBar = null;
     function renderDriveAuthWarning(container) {
       var warnMs = liveStatus.driveTokenWarnAt && liveStatus.driveTokenWarnAt.toMillis ? liveStatus.driveTokenWarnAt.toMillis() : null;
       var expiresMs = liveStatus.driveTokenExpiresAt && liveStatus.driveTokenExpiresAt.toMillis ? liveStatus.driveTokenExpiresAt.toMillis() : null;
@@ -2558,23 +2568,63 @@
       else if (warnMs && now >= warnMs) state = 'warn';
       if (!state) return;
 
+      var message;
+      if (neverTracked) {
+        message = 'Google Drive access needs re-authorizing (age unknown, or the streaming PC hasn\'t reported it yet).';
+      } else if (state === 'expired') {
+        message = 'Google Drive access has likely expired (authorized ' + formatLocalTime(authorizedMs) + ', Google cuts it off after 7 days) — uploads are probably failing right now.';
+      } else {
+        message = 'Google Drive access expires soon (around ' + formatLocalTime(expiresMs) + ') — re-authorize before then.';
+      }
+      message += ' Connect to the streaming PC via RustDesk, open Command Prompt or PowerShell there and paste:';
+
+      // The live banner is rebuilt every second; reuse the same element so
+      // "Copied" stays visible and a click is never lost mid-rebuild.
+      if (driveAuthBar && driveAuthBar.dataset.key === state + message) {
+        container.appendChild(driveAuthBar);
+        return;
+      }
+
       var bar = document.createElement('div');
       bar.className = 'drive-auth-banner ' + state;
+      bar.dataset.key = state + message;
 
       var icon = document.createElement('span');
       icon.textContent = state === 'expired' ? '🚨' : '⚠';
       bar.appendChild(icon);
 
+      var body = document.createElement('div');
+      body.className = 'da-body';
       var text = document.createElement('span');
-      if (neverTracked) {
-        text.textContent = 'Google Drive access needs re-authorizing (age unknown, or the streaming PC hasn\'t reported it yet) — connect via RustDesk and run "node scripts/authorizeDrive.js" in the app folder on the streaming rig.';
-      } else if (state === 'expired') {
-        text.textContent = 'Google Drive access has likely expired (authorized ' + formatLocalTime(authorizedMs) + ', Google cuts it off after 7 days) — uploads are probably failing right now. Connect via RustDesk and run "node scripts/authorizeDrive.js" on the streaming rig.';
-      } else {
-        text.textContent = 'Google Drive access expires soon (around ' + formatLocalTime(expiresMs) + ') — re-authorize before then: connect via RustDesk and run "node scripts/authorizeDrive.js" on the streaming rig.';
-      }
-      bar.appendChild(text);
+      text.textContent = message;
+      body.appendChild(text);
 
+      var cmdRow = document.createElement('div');
+      cmdRow.className = 'da-cmd';
+      var code = document.createElement('code');
+      code.textContent = DRIVE_AUTH_COMMAND;
+      var copy = document.createElement('button');
+      copy.className = 'secondary';
+      copy.textContent = '⧉ Copy command';
+      copy.onclick = function () {
+        var failed = function () { copy.textContent = 'Click the command, then Ctrl+C'; };
+        if (!navigator.clipboard || !navigator.clipboard.writeText) { failed(); return; }
+        navigator.clipboard.writeText(DRIVE_AUTH_COMMAND).then(function () {
+          copy.textContent = '✓ Copied';
+          setTimeout(function () { copy.textContent = '⧉ Copy command'; }, 1500);
+        }, failed);
+      };
+      cmdRow.appendChild(code);
+      cmdRow.appendChild(copy);
+      body.appendChild(cmdRow);
+
+      var after = document.createElement('span');
+      after.className = 'da-after';
+      after.textContent = 'Open the link it prints in the browser on that PC and sign in. Then close the pipeline app\'s window and open start-clip-tool.bat on the Desktop — it only picks up the new sign-in when it starts.';
+      body.appendChild(after);
+      bar.appendChild(body);
+
+      driveAuthBar = bar;
       container.appendChild(bar);
     }
 
@@ -2627,7 +2677,7 @@
         var driveLeftMs = driveExpMs - Date.now();
         var driveItem = document.createElement('span');
         driveItem.className = 'live-status-item' + (driveLeftMs <= 0 ? ' offline' : (driveWarnMs && Date.now() >= driveWarnMs ? ' pending' : ''));
-        driveItem.title = 'Google cuts off the Drive connection 7 days after it was authorized (expires ' + formatLocalTime(driveExpMs) + '). Re-authorize via RustDesk: node scripts/authorizeDrive.js';
+        driveItem.title = 'Google cuts off the Drive connection 7 days after it was authorized (expires ' + formatLocalTime(driveExpMs) + '). Re-authorize via RustDesk, on the streaming PC: ' + DRIVE_AUTH_COMMAND;
         if (driveLeftMs <= 0) {
           driveItem.textContent = '🔑 Drive access expired';
         } else {
