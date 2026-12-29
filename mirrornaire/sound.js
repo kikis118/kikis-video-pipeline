@@ -6,8 +6,8 @@ window.Sounds = (() => {
   const HITS = ['cameras', 'board', 'question', 'answers', 'mirror', 'exalted', 'divine', 'locked', 'right', 'checkpoint', 'wrong', 'walk', 'tick'];
   const HOME = new URL('sounds/', document.currentScript.src).href; const VERSION = new URL(document.currentScript.src).search;
   // Seconds, or 0 for a hit. The songs play to their end, fade out slowly and start again softly. What is not listed here is always our own.
-  const LICENSED = { title: 176.8, think1: 169.8, think2: 160.8, think3: 64.8, clock: 16, win: 27.842, cameras: 0, right: 0, walk: 0, mirror: 0, exalted: 0 };
-  const KEY = { title: 3, think1: 4, think2: 4, think3: 3, win: 2 }; // our hits are in D: how many semitones up each licensed track sits
+  const LICENSED = { title: 176.8, think1: 107.6, think2: 160.8, think3: 64.8, clock: 16, win: 27.842, cameras: 0, right: 0, walk: 0, mirror: 0, exalted: 0 };
+  const KEY = { title: 3, think1: 0, think2: 4, think3: 3, win: 2 }; // our hits are in D: how many semitones up each licensed track sits
   let key = null; try { const given = new URLSearchParams(location.hash.slice(1)).get('key'); if (given) { key = given; history.replaceState(null, '', location.pathname + location.search); localStorage.setItem('mirrornaire-key', given); } key = given || localStorage.getItem('mirrornaire-key'); } catch { /* no storage: this visit only */ }
   const opened = key && window.crypto?.subtle ? (async () => crypto.subtle.importKey('raw', Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']))().catch(() => null) : null;
   const length = {};
