@@ -14,10 +14,10 @@ li .on{background:var(--gold);color:#17120a;border-color:var(--gold)}label.file{
 @media(max-width:560px){li{grid-template-columns:84px 1fr}label.file{grid-column:2;justify-self:start}}
 </style></head><body><main>
 <h1>Sound test</h1><p>Only you hear this. Nothing here reaches the stream or changes the show.</p>
-<div id="top"><button id="run" disabled>Getting the sounds ready…</button><button id="stop">Stop</button><label>Volume <input id="vol" type="range" min="0" max="100" value="80"></label></div><p id="say" role="status"></p><p id="which"></p>
+<div id="top"><button id="run" disabled>Getting the sounds ready…</button><button id="stop">Stop</button><label>Volume <input id="vol" type="range" min="0" max="100" value="80"></label></div><p id="say" role="status"></p><p id="which"></p><label class="file" id="unlock" hidden style="display:inline-flex;margin-top:10px"><input type="file"><span>Unlock the Epidemic Sound tracks: choose your “Mirrornaire sound test” file</span></label>
 <h2>Music</h2><p>These repeat until the next step.</p><ul id="music"></ul>
 <h2>Hits</h2><p>Play one while music is on to hear how they sit together.</p><ul id="hits"></ul></main>
-<script src="nav.js"></script><script src="sound.js"></script>
+<script src="nav.js"></script><script src="sound.js?v=1d61a2e306"></script>
 <script>
 const $=(i)=>document.getElementById(i);
 const TEXT={title:['Title screen','The theme, while the camera is blurred'],think1:['Questions 1 to 4','Low and patient'],think2:['Questions 5 to 7','Higher and faster'],think3:['Questions 8 to 10','Highest, with a heartbeat'],clock:['A clock is running','Ask chat, phone a friend, hurry up'],lock:['Answer locked in','Heartbeat until the reveal'],win:['MIRRORNAIRE!!','The winning music'],
@@ -34,6 +34,8 @@ for(const n of Object.keys(TEXT)){const loop=Sounds.loops.includes(n),li=documen
 const SHOW=[['Title screen',7,'title'],['The cameras clear',3,null,'cameras'],['Prize board',4,'think1','board'],['Question 1',4,'think1','question'],['The answers',5,'think1','answers'],['Locked in',6,'lock','locked'],['Right!',4.5,null,'right'],['Question 7',6,'think2','question'],['Ask chat, the clock runs',7,'clock','exalted'],['Locked in',5,'lock','locked'],['Right, and a checkpoint!',6,null,'checkpoint'],['Question 10',9,'think3','question'],['Locked in',8,'lock','locked'],['MIRRORNAIRE!!',16,'win'],['And if it is wrong…',4,'lock','locked'],['Wrong answer',5,null,'wrong']];
 $('run').onclick=async()=>{const me=++run;$('run').textContent='Start again';for(const [t,sec,m,h] of SHOW){if(me!==run)return;say(t);music(m);if(h)Sounds.hit(h);await new Promise(r=>setTimeout(r,sec*1000))}if(me===run){say('');music(null)}};
 $('stop').onclick=()=>{run++;say('');Sounds.set(false);Sounds.set(true);show()};
+// The private files carry the key. Picking one here does the same as opening it.
+$('unlock').querySelector('input').onchange=async e=>{const m=(await e.target.files[0]?.text())?.match(/#key=([\w-]{43})/);if(!m){$('unlock').querySelector('span').textContent='That file has no key in it. Choose “Mirrornaire sound test” or “Mirrornaire setup v2”';return}location.hash='key='+m[1];location.reload()};
 $('vol').oninput=()=>Sounds.volume($('vol').value/100);Sounds.volume(.8);
-Sounds.prepare().then(()=>{$('run').disabled=false;$('which').textContent=Sounds.licensed?'Playing the Epidemic Sound tracks.':'Playing the built-in sounds. Open this page from your private link to hear the Epidemic Sound tracks.';$('run').textContent='Play a whole show'},()=>{$('run').textContent='The sounds could not be made'});
+Sounds.prepare().then(()=>{$('run').disabled=false;$('which').textContent=Sounds.licensed?'Playing the Epidemic Sound tracks.':'Playing the built-in sounds.';$('unlock').hidden=!!Sounds.licensed;if(Sounds.licensed)$('unlock').style.display='none';$('run').textContent='Play a whole show'},()=>{$('run').textContent='The sounds could not be made'});
 </script></body></html>
