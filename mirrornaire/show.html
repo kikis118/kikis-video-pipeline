@@ -216,6 +216,8 @@ html,body{width:100%;height:100%;background:transparent}
 /* See-through, so the (blurred) camera stays visible between the cracks. The blur itself is done in OBS. */
 #burst{background:rgba(5,14,17,.14)}#burst #cracks .pane{stroke:none;fill:#061216;animation:none;opacity:var(--o)}
 .preview .burst #cam{filter:blur(16px)}
+/* the preview keeps showing the camera when the show itself is away, as OBS does */
+.preview #stage{opacity:1}.preview #stage:not(.on)>:not(#cam){opacity:0!important;transition:opacity .5s!important}
 #emblem{position:absolute;left:510px;top:90px;width:900px;height:900px}#emblem svg{width:900px;height:900px}
 #emblem .sheen{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,rgba(8,22,28,.55) 30%,transparent 72%),conic-gradient(from 20deg,#10323c,#2f6675 9%,#143a45 16%,#0d2a33 34%,#3b7585 42%,#12343f 50%,#0d2a33 68%,#2b6070 77%,#10323c 88%,#10323c)}
 #ktext,#ktext2{fill:#fff;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
