@@ -28,6 +28,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
   <button data-c="hurry" id="hurry" style="width:100%;margin-top:8px">Hurry up</button>
   <button data-c="picture" id="pic" style="width:100%;margin-top:8px" hidden></button>
   <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="hide"></button><button data-c="reset">Start over</button></div>
+  <button id="quiet" style="width:100%;margin-top:8px"></button>
 </main>
 <div id="dock" hidden><div><p id="msg" role="status"></p><button id="next"></button></div></div>
 <script src="nav.js"></script>
@@ -55,9 +56,10 @@ function render(n){s=n;offset=n.now-Date.now();const o=n.phase==='options';
   $('undo').disabled=!n.canUndo;$('walk').disabled=!(n.q>0&&['ladder','picture','question','options'].includes(n.phase));$('fake').disabled=!n.voteOpen;
   $('pic').hidden=!n.host.image;$('pic').disabled=!['question','options','locked','revealed'].includes(n.phase);$('pic').textContent=n.big&&n.phase!=='picture'?'Shrink the picture':'Show picture fullscreen again';
   $('hide').textContent=n.hidden?'Bring show back':'Hide show now';
+  $('quiet').textContent=n.quiet?'Music is off. Turn it on':'Turn music off';$('quiet').classList.toggle('sel',n.quiet);
   $('next').textContent=n.nextLabel??'Tap his answer above';$('next').disabled=!n.nextLabel||n.voteOpen;tick()}
 function tick(){if(!s)return;const now=Date.now()+offset;[...$('tags').children].forEach((b,i)=>{const up=s.tags[i].until>now;b.textContent=(up?'Hide name: ':'Show name: ')+s.tags[i].name;b.classList.toggle('sel',up)});const c=s.call&&s.phase==='options'?s.call.endsAt-now:0,v=s.voteOpen?s.vote.closesAt-now:0,l=Math.max(c,v);const h=s.hurry?s.hurry.endsAt-now:0;$('hurry').disabled=s.phase!=='options'||(l>0&&h<=0);$('hurry').textContent=h<=0?'Hurry up (clock on screen only)':l>0?'Hurry up is on hold. Tap to remove it':`Remove hurry up (${Math.ceil(h/1000)}s)`;$('stop').disabled=l<=0;$('stop').textContent=l>0?`Stop timer (${Math.ceil(l/1000)}s)`:'Stop timer'}
 setInterval(tick,250);
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c==='reset'&&!confirm('Start the whole show over?'))return;if(b.dataset.c==='walk'&&!confirm('End the game? He walks away and keeps the prize he has won so far.'))return;cmd(b.dataset.c)});
-$('hide').onclick=()=>cmd('hide',!s.hidden);$('next').onclick=()=>cmd('next');open_();
+$('hide').onclick=()=>cmd('hide',!s.hidden);$('quiet').onclick=()=>cmd('quiet',!s.quiet);$('next').onclick=()=>cmd('next');open_();
 </script></body></html>

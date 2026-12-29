@@ -304,12 +304,13 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="picbg"></div><div id="pic"><img alt=""></div>
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
+<script src="sound.js"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
 const params=new URLSearchParams(location.search);if(params.has('preview')){document.documentElement.className='preview';if(top===self&&!params.has('draft'))location.replace('watch.html')}
 // Previews start silent, so a laptop in the room never plays over the stream.
-let sound=!params.has('preview');function setSound(on){sound=on;const v=document.querySelector('#burst video');if(v)v.muted=!on}
+let sound=!params.has('preview');Sounds.set(sound);if(sound)Sounds.prepare();function setSound(on){sound=on;Sounds.set(on);const v=document.querySelector('#burst video');if(v)v.muted=!on}
 let s=null,offset=0,lastTick=null;
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`}
 addEventListener('resize',fit);fit();
@@ -340,9 +341,12 @@ const NS='http://www.w3.org/2000/svg';
 function edge(x,y,w,h,c,r){const m=h/2,v=document.createElementNS(NS,'svg');v.setAttribute('class','fr');v.setAttribute('width',w);v.setAttribute('height',h);v.style.cssText=`left:${x}px;top:${y}px`;
   v.innerHTML=`<path d="M${c} 0H${w-c}L${w} ${m}L${w-c} ${h}H${c}L0 ${m}Z" fill="none" stroke="url(#au)" stroke-width="${r?6:2.5}" opacity="${r?1:.7}"/>`;$('qa').append(v)}
 edge(130,0,1660,140,52,15);for(const [x,y] of [[130,161],[990,161],[130,265],[990,265]]){}
-// Placeholder sounds, made in the browser. Swap for real files later.
-let ac;function tone(list){if(!sound)return;try{ac??=new AudioContext();let t=ac.currentTime+.02;for(const [f,d,g=.12,type='triangle'] of list){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.6}}catch{}}
-const snd={step:()=>tone([[330,.15]]),lock:()=>tone([[110,.5,.25],[82,.9,.25]]),right:()=>tone([[392,.2],[494,.2],[587,.2],[784,.7]]),wrong:()=>tone([[196,.4,.2,'sawtooth'],[139,.9,.2,'sawtooth']]),life:()=>tone([[660,.2],[880,.5]]),tick:()=>tone([[900,.06,.06]])};
+// Which music belongs to what is on screen. Asking again for what already plays does nothing.
+function score(now){
+  if(s.hidden||s.quiet)return Sounds.music(null);
+  const level='think'+(s.q<4?1:s.q<7?2:3),running=(s.call&&now<s.call.endsAt)||(s.vote&&now<s.vote.closesAt)||(s.hurry&&now<s.hurry.endsAt);
+  Sounds.music({intro:s.introVideo?null:'title',ladder:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:s.phase==='camera'?1.6:s.phase==='revealed'?.15:.8});
+}
 document.querySelectorAll('#orbs>div').forEach((e,i)=>e.style.setProperty('--i',i));
 for(let i=0;i<44;i++)el('i',$('shards')).style.cssText=`left:${Math.random()*100}%;--t:${2.6+Math.random()*2.4}s;--dl:${.4+Math.random()*2}s;--spin:${Math.random()*1400-700}deg;--col:${['#ffd58a','#f79a35','#cfe9ec','#fff6de'][i%4]}`;
 // Percentages count up instead of jumping.
@@ -389,8 +393,8 @@ function render(n){
     const show=n.vote&&!gone;b.fill.style.setProperty('--w',show?n.vote.percent[i]+'%':'0%');aim[i]=show?n.vote.percent[i]:null});
   if(n.outcome)recap(n);
   if(p&&p.rev!==n.rev&&!n.hidden){
-    if(Object.keys(n.used).some(k=>n.used[k]&&!p.used[k]))snd.life();
-    else if(p.phase!==n.phase){if(n.phase==='locked')snd.lock();else if(reveal)(right?snd.right:snd.wrong)();else if(n.phase!=='idle')snd.step()}}
+    if(Object.keys(n.used).some(k=>n.used[k]&&!p.used[k]))Sounds.hit('lifeline');
+    else if(p.phase!==n.phase){const h={camera:'cameras',ladder:'board',picture:'question',question:p.phase==='picture'?null:'question',options:'answers',locked:'locked',revealed:right?(n.ladder[n.q]?.safe?'checkpoint':'right'):'wrong',ended:n.outcome?.kind==='walked'?'walk':null}[n.phase];if(h)Sounds.hit(h)}}
   clock();
 }
 // The end screen: what he takes home, and how far he got.
@@ -411,14 +415,14 @@ const tags=['tag r','tag'].map(side=>{const d=el('div',st);d.className=side;d.st
 function opening(now){
   tags.forEach((t,i)=>{const n=s.tags?.[i];if(n){t.name.textContent=n.name;t.role.textContent=n.role}t.d.classList.toggle('up',Boolean(n&&s.phase==='camera'&&n.until>now))});
 }
-function clock(){if(!s)return;opening(Date.now()+offset);const now=Date.now()+offset,v=s.vote,c=s.call;let left=null,text='',closed=false,hurry=false;
+function clock(){if(!s)return;opening(Date.now()+offset);score(Date.now()+offset);const now=Date.now()+offset,v=s.vote,c=s.call;let left=null,text='',closed=false,hurry=false;
   if(s.phase==='options'){if(c&&now<c.endsAt){left=c.endsAt-now;text='Phone a friend'}
     else if(v&&now<v.endsAt){left=v.endsAt-now;text='Chat, type A,\u00a0B,\u00a0C\u00a0or\u00a0D'}
     else if(v&&now<v.closesAt){closed=true;text='Last votes coming in'}
     else if(s.hurry&&now<s.hurry.endsAt){left=s.hurry.endsAt-now;text='Hurry up!';hurry=true}
     else if(s.hurry&&now<s.hurry.endsAt+5000){closed=true;text='Time’s up!';hurry=true}}
   const on=left!==null||closed;st.classList.toggle('timer',on);if(on){$('ttext').textContent=text;$('vote').classList.toggle('closed',closed);$('vote').classList.toggle('hurry',hurry);$('clock').textContent=closed?'':Math.ceil(left/1000)}
-  const sec=left===null?null:Math.ceil(left/1000);if(sec!==lastTick){$('clock').classList.remove('hot');if(sec&&sec<=5){void $('clock').offsetWidth;$('clock').classList.add('hot');if(!s.hidden)snd.tick()}}lastTick=sec}
+  const sec=left===null?null:Math.ceil(left/1000);if(sec!==lastTick){$('clock').classList.remove('hot');if(sec&&sec<=5){void $('clock').offsetWidth;$('clock').classList.add('hot');if(!s.hidden)Sounds.hit('tick')}}lastTick=sec}
 setInterval(clock,100);
 // The editor feeds a draft into this page. Otherwise it follows the live show.
 if(new URLSearchParams(location.search).has('draft')){addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.draft)draftReady(e.data.draft,render)});parent.postMessage('draft-ready',location.origin)}

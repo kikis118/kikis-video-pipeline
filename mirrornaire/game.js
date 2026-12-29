@@ -4,13 +4,13 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 const fresh = () => ({
   phase: 'idle', // idle > intro > camera > ladder > (picture) > question > options > locked > revealed > ended
   q: 0, selected: null, removed: [], used: { mirror: false, exalted: false, divine: false },
-  vote: null, call: null, outcome: null, hidden: false, hurry: null, tags: [0, 0],
+  vote: null, call: null, outcome: null, hidden: false, hurry: null, tags: [0, 0], quiet: false,
 });
 // Name tags on the cameras-only step. A tag leaves by itself.
 const NAMES = [{ name: 'Kikis', role: 'The host' }, { name: 'GhazzyTV', role: 'Participant' }];
 const TAG_SECONDS = 8;
 // These never need an undo step.
-const COSMETIC = ['hide', 'hurry', 'tag'];
+const COSMETIC = ['hide', 'quiet', 'hurry', 'tag'];
 
 // Whole percentages that always add up to 100.
 function percentages(counts) {
@@ -74,11 +74,11 @@ class Game {
   // Returns an error message, or null when it worked.
   run(type, value, rev) {
     // A double tap, or two panels pressing at once, must not skip a step.
-    if (type !== 'hide' && rev !== this.rev) return 'Already changed, try again';
+    if (!['hide', 'quiet'].includes(type) && rev !== this.rev) return 'Already changed, try again';
     if (type === 'undo') {
       if (!this.history.length) return 'Nothing to undo';
-      const { hidden } = this.state;
-      this.state = { ...this.history.pop(), hidden };
+      const { hidden, quiet } = this.state;
+      this.state = { ...this.history.pop(), hidden, quiet };
       this.rev++;
       return null;
     }
@@ -94,7 +94,7 @@ class Game {
     const s = this.state;
     const inOptions = s.phase === 'options';
     // Any step or lifeline puts an enlarged picture back in its place.
-    if (!['picture', 'hide', 'hurry', 'stopTimer'].includes(type)) s.big = false;
+    if (!['picture', 'hide', 'quiet', 'hurry', 'stopTimer'].includes(type)) s.big = false;
     switch (type) {
       case 'next': return this.next();
       case 'select':
@@ -150,6 +150,7 @@ class Game {
         s.tags = tags; return null;
       }
       case 'hide': s.hidden = Boolean(value); return null;
+      case 'quiet': s.quiet = Boolean(value); return null; // music only, the hits stay
       case 'reset': this.state = fresh(); return null;
       default: return 'Unknown command';
     }
@@ -158,7 +159,7 @@ class Game {
   next() {
     const s = this.state;
     switch (s.phase) {
-      case 'idle': this.state = { ...fresh(), phase: 'intro' }; return null;
+      case 'idle': this.state = { ...fresh(), phase: 'intro', quiet: Boolean(s.quiet) }; return null;
       case 'intro': s.phase = 'camera'; s.tags = [0, 0]; return null;
       case 'camera': s.phase = 'ladder'; s.tags = [0, 0]; return null;
       case 'ladder': s.phase = this.question.image ? 'picture' : 'question'; return null;
@@ -203,7 +204,7 @@ class Game {
     const showQ = ['question', 'options', 'locked', 'revealed'].includes(s.phase);
     const showO = ['options', 'locked', 'revealed'].includes(s.phase);
     return {
-      now: this.now(), rev: this.rev, phase: s.phase, hidden: s.hidden, q: s.q,
+      now: this.now(), rev: this.rev, phase: s.phase, hidden: s.hidden, quiet: Boolean(s.quiet), q: s.q,
       title: this.config.title, kicker: this.config.kicker, introVideo: this.config.introVideo,
       ladder: this.questions.map((_, i) => ({ label: this.config.ladder[i]?.label ?? `Question ${i + 1}`, unlock: this.config.ladder[i]?.unlock ?? '', safe: this.config.safePoints.includes(i + 1) })),
       cleared: s.phase === 'ended' && s.outcome ? s.outcome.rung : this.correctCount,

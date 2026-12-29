@@ -1,6 +1,6 @@
 // The menu on every page except /show, which is what OBS captures.
 (() => {
-  const items = [['host.html', 'Host panel'], ['watch.html', 'On stream'], ['edit.html#prizes', 'Edit prizes'], ['edit.html#questions', 'Edit questions'], ['edit.html#settings', 'Edit title and timers']];
+  const items = [['host.html', 'Host panel'], ['watch.html', 'On stream'], ['edit.html#prizes', 'Edit prizes'], ['edit.html#questions', 'Edit questions'], ['edit.html#settings', 'Edit title and timers'], ['sound.html', 'Sound test']];
   const css = document.createElement('style');
   css.textContent = `html{padding-top:48px;scroll-padding-top:120px}#nav{position:fixed;inset:0 0 auto;height:48px;z-index:20;display:flex;align-items:stretch;gap:2px;overflow-x:auto;scrollbar-width:none;background:#0d0b09;border-bottom:1px solid #463a2e;padding:0 10px;font:15px/1.2 "Segoe UI",system-ui,sans-serif}
 #nav a{display:flex;align-items:center;padding:0 12px;color:#b8aa97;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;border-top:3px solid transparent}#nav a:hover{color:#f4ecdf}#nav a[aria-current]{color:#f4ecdf;border-bottom-color:#eda143;font-weight:600}#nav a:focus-visible{outline:3px solid #eda143;outline-offset:-3px}

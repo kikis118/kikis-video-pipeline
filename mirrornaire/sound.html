@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-role="sound"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sound test</title>
+<meta name="robots" content="noindex"><script src="shim.js"></script>
+<style>
+:root{--bg:#121415;--card:#1d2022;--line:#383c3f;--ink:#f1eee7;--dim:#a8a59d;--gold:#dfab49}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif;padding:22px 18px 40px}main{max-width:820px;margin:auto}
+h1{font-size:24px}h2{font-size:18px;margin:30px 0 4px}p{color:var(--dim);max-width:62ch}
+button,label.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer}button:focus-visible,input:focus-visible,label.file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+#top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0 8px}#run{background:var(--gold);color:#17120a;border:0;font-weight:700;padding:8px 22px}#top label{display:flex;gap:10px;align-items:center;margin-left:auto}input[type=range]{width:150px;accent-color:var(--gold)}
+#say{min-height:26px;color:var(--gold);font-weight:600}
+ul{list-style:none;padding:0;margin-top:8px;border-top:1px solid var(--line)}li{display:grid;grid-template-columns:92px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}li b{display:block}li span{color:var(--dim);font-size:15px}
+li .on{background:var(--gold);color:#17120a;border-color:var(--gold)}label.file{font-size:14px;display:flex;align-items:center;min-height:40px}label.file input{position:absolute;opacity:0;width:1px;height:1px}
+@media(max-width:560px){li{grid-template-columns:84px 1fr}label.file{grid-column:2;justify-self:start}}
+</style></head><body><main>
+<h1>Sound test</h1><p>Only you hear this. Nothing here reaches the stream or changes the show.</p>
+<div id="top"><button id="run" disabled>Getting the sounds ready…</button><button id="stop">Stop</button><label>Volume <input id="vol" type="range" min="0" max="100" value="80"></label></div><p id="say" role="status"></p>
+<h2>Music</h2><p>These repeat until the next step.</p><ul id="music"></ul>
+<h2>Hits</h2><p>Play one while music is on to hear how they sit together.</p><ul id="hits"></ul></main>
+<script src="nav.js"></script><script src="sound.js"></script>
+<script>
+const $=(i)=>document.getElementById(i);
+const TEXT={title:['Title screen','The theme, while the camera is blurred'],think1:['Questions 1 to 4','Low and patient'],think2:['Questions 5 to 7','Higher and faster'],think3:['Questions 8 to 10','Highest, with a heartbeat'],clock:['A clock is running','Ask chat, phone a friend, hurry up'],lock:['Answer locked in','Heartbeat until the reveal'],win:['MIRRORNAIRE!!','The winning music'],
+cameras:['Cameras','The title screen clears'],board:['Prize board',''],question:['Question appears',''],answers:['Answers appear',''],lifeline:['Lifeline used',''],locked:['Lock in',''],right:['Right answer',''],checkpoint:['Checkpoint reached','Right answer on 4 and 7'],wrong:['Wrong answer',''],walk:['Walks away',''],tick:['Last five seconds','Once per second']};
+let run=0;const say=(t)=>$('say').textContent=t;
+const show=()=>document.querySelectorAll('[data-m]').forEach(b=>{const on=Sounds.playing===b.dataset.m;b.classList.toggle('on',on);b.textContent=on?'Stop':'Play';b.setAttribute('aria-pressed',on)});
+const music=(n,o)=>{Sounds.music(n,o);show()};
+for(const n of Object.keys(TEXT)){const loop=Sounds.loops.includes(n),li=document.createElement('li'),b=document.createElement('button'),d=document.createElement('div'),t=document.createElement('b'),x=document.createElement('span');
+  b.textContent='Play';b.setAttribute('aria-label','Play '+TEXT[n][0]);if(loop)b.dataset.m=n;b.onclick=()=>{run++;say('');loop?music(Sounds.playing===n?null:n):Sounds.hit(n)};t.textContent=TEXT[n][0];x.textContent=TEXT[n][1];d.append(t,x);
+  const l=document.createElement('label'),f=document.createElement('input');l.className='file';f.type='file';f.accept='audio/*';const name=document.createElement('span');name.textContent='Try your own file';l.append(f,name);
+  f.onchange=async()=>{const file=f.files[0];if(!file)return;try{await Sounds.use(n,file);name.textContent=file.name.slice(0,26);loop?music(n):Sounds.hit(n)}catch{name.textContent='That file cannot be played'}};
+  li.append(b,d,l);$(loop?'music':'hits').append(li)}
+// A short show: a right answer, a lifeline, a checkpoint, then the win.
+const SHOW=[['Title screen',7,'title'],['The cameras clear',3,null,'cameras'],['Prize board',4,'think1','board'],['Question 1',4,'think1','question'],['The answers',5,'think1','answers'],['Locked in',6,'lock','locked'],['Right!',4.5,null,'right'],['Question 7',6,'think2','question'],['Ask chat, the clock runs',7,'clock','lifeline'],['Locked in',5,'lock','locked'],['Right, and a checkpoint!',6,null,'checkpoint'],['Question 10',9,'think3','question'],['Locked in',8,'lock','locked'],['MIRRORNAIRE!!',16,'win'],['And if it is wrong…',4,'lock','locked'],['Wrong answer',5,null,'wrong']];
+$('run').onclick=async()=>{const me=++run;$('run').textContent='Start again';for(const [t,sec,m,h] of SHOW){if(me!==run)return;say(t);music(m);if(h)Sounds.hit(h);await new Promise(r=>setTimeout(r,sec*1000))}if(me===run){say('');music(null)}};
+$('stop').onclick=()=>{run++;say('');Sounds.set(false);Sounds.set(true);show()};
+$('vol').oninput=()=>Sounds.volume($('vol').value/100);Sounds.volume(.8);
+Sounds.prepare().then(()=>{$('run').disabled=false;$('run').textContent='Play a whole show'},()=>{$('run').textContent='The sounds could not be made'});
+</script></body></html>
