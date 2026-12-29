@@ -13,7 +13,7 @@
       if (path === '/upload') { const r = await e.upload(l, query.get('name') ?? '', init.body); return reply(r.error ? 400 : 200, r); }
       const body = JSON.parse(init.body);
       if (path === '/content') { const r = await e.saveContent(l, body); return r.error ? reply(409, r) : reply(200, r.content); }
-      const error = body.type === 'fakeChat' ? e.fakeChat(l) : await e.command(body.type, body.value, body.rev);
+      const error = body.type === 'fakeChat' ? e.fakeChat(l) : await e.command(l, body.type, body.value, body.rev);
       return error ? reply(409, { error }) : reply(200, { ok: true });
     } catch (x) { if (x instanceof e.Denied) return reply(401, { error: x.message }); if (x.slow) return reply(409, { error: x.message }); throw x; }
   }

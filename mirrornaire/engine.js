@@ -91,15 +91,24 @@ async function writeGame(get, put, g, was) {
   if (pic) put(PICTURE, { name: need && alias(need), data: pic.data });
   put(SHOW, { json: JSON.stringify(view), by: ME });
 }
-const inTime = (work) => Promise.race([work, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('The connection is slow. Check the panel before you tap again.'), { slow: true })), 8000))]);
-export const command = (type, value, rev) => guard(() => inTime(store.tx(async (get, put) => {
-  const [c, s] = [parse(await get(CONTENT)), parse(await get(STATE))];
-  const g = makeGame(c, s); const error = g.command(type, value, rev);
-  if (error) return error;
+const SLOW = 'The connection is slow. The stream catches up by itself.';
+const inTime = (work) => Promise.race([work, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error(SLOW), { slow: true })), 8000))]);
+// Worked out here and sent in one trip. Asking Firebase for the state first took four, which felt slow.
+let lastNext = 0; let queue = Promise.resolve();
+export const command = (l, type, value, rev) => { const run = queue.then(() => prepare(l, type, value, rev)); queue = run.catch(() => {}); return run.then((r) => r.error ?? guard(() => inTime(r.sent)).then(() => null)); };
+async function prepare(l, type, value, rev) {
+  if (!l.online) return { error: 'No connection. Nothing was changed.' };
+  // The panel now moves on at once, so a double tap would skip a step.
+  if (type === 'next') { if (Date.now() - lastNext < 400) return { error: 'Tapped twice. Only the first one counted.' }; }
+  const g = makeGame(l.content, l.state); const error = g.command(type, value, rev);
+  if (error) return { error };
+  if (type === 'next') lastNext = Date.now();
   if (type === 'exalted') Object.assign(g.state.vote, { id: crypto.randomUUID(), by: ME });
-  await writeGame(get, put, g, s);
-  return null;
-})));
+  const all = {}; await writeGame(async (path) => { const name = path.slice(imgPath('').length); await loadMedia(name); return { data: mediaSrc(name) }; }, (path, data) => { all[path] = data; }, g, l.state);
+  const sent = store.batch(all); sent.catch(() => {});
+  l.state = parse(all[STATE]); changed();
+  return { sent };
+}
 
 export const saveContent = (l, body) => guard(async () => {
   let next; try { next = clean(body); } catch (e) { return { error: e.message }; }

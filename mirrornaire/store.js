@@ -16,6 +16,7 @@ function localStore() {
     user: async () => (localStorage.getItem(P + 'signed-in') ? { email: 'test@localhost' } : null),
     signIn: async () => { localStorage.setItem(P + 'signed-in', '1'); },
     get: async (path) => read(path),
+    batch: async (all) => write(all),
     set: async (path, data) => write({ [path]: data }),
     sub(path, cb) { if (!subs.has(path)) subs.set(path, new Set()); const f = (d, on) => cb(clone(d), on); subs.get(path).add(f); queueMicrotask(() => f(read(path), true)); return () => subs.get(path).delete(f); },
     tx: (run) => navigator.locks.request('mirrornaire-test', async () => { const out = {}; const result = await run(async (path) => { if (Object.keys(out).length) throw new Error('Read after write: Firebase would refuse this'); return read(path); }, (path, data) => { out[path] = data; }); if (Object.keys(out).length) write(out); return result; }),
@@ -35,6 +36,8 @@ async function firebaseStore(needAuth) {
     signIn: async () => { const g = new A.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); await A.signInWithPopup(auth, g); },
     get: async (path) => plain(await F.getDoc(ref(path))),
     set: (path, data) => F.setDoc(ref(path), stamp(data)),
+    // One trip, and this page shows it before it arrives.
+    batch: (all) => { const b = F.writeBatch(db); for (const [path, data] of Object.entries(all)) b.set(ref(path), stamp(data)); return b.commit(); },
     // cb(data, online). Firebase reconnects by itself; until then the last data stays.
     sub: (path, cb, fail) => F.onSnapshot(ref(path), { includeMetadataChanges: true }, (s) => { if (!s.exists() && s.metadata.fromCache) return cb(undefined, false); cb(plain(s), !s.metadata.fromCache); }, fail),
     tx: (run) => F.runTransaction(db, (t) => run(async (path) => plain(await t.get(ref(path))), (path, data) => t.set(ref(path), stamp(data)))),

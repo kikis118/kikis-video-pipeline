@@ -221,17 +221,10 @@ html,body{width:100%;height:100%;background:transparent}
 @keyframes turn{to{transform:rotate(360deg)}}
 /* a dark feathered layer over the strands: far cheaper than masking something that moves */
 #burst #cracks{z-index:-1}#burst::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 620px at 50% 50%,rgba(6,16,20,.94) 66%,rgba(6,16,20,0) 100%)}
-#cracks g{transform-origin:960px 540px}#cracks path{stroke:#a9d3da}
-#cracks .facet{fill:url(#silver);stroke:none;opacity:0}
-#cracks .glint{stroke:#d8f3ff;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:.07 2;stroke-dashoffset:.08;opacity:0}
-.burst #cracks g{animation:drift 9s ease-in-out infinite alternate}
-.burst #cracks .facet{animation:gleam var(--t) var(--dl) ease-in-out infinite}
-.burst #cracks .glint{animation:run var(--t) var(--dl) ease-in infinite}
-#burst::after{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(ellipse 34% 26% at 34% 60%,rgba(110,175,205,.13),transparent),radial-gradient(ellipse 30% 30% at 68% 36%,rgba(150,190,215,.11),transparent)}.burst #burst::after{animation:mist 14s ease-in-out infinite alternate}
-@keyframes mist{from{transform:translate(-4%,2%)}to{transform:translate(5%,-3%)}}
-@keyframes drift{from{transform:rotate(-.7deg) scale(1.01)}to{transform:rotate(.7deg) scale(1.05)}}
-@keyframes gleam{0%,35%,100%{opacity:0}67%{opacity:.16}}
-@keyframes run{0%{stroke-dashoffset:.08;opacity:0}15%{opacity:.7}55%{opacity:.6}70%,100%{stroke-dashoffset:-1;opacity:0}}
+#cracks path{stroke:#a9d3da}
+/* The strands themselves stay still; only the light on them moves, on a small canvas. Redrawing the whole screen every frame made the intro stutter. */
+#light{position:absolute;inset:0;width:1920px;height:1080px;z-index:-1}
+#burst::after{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(ellipse 34% 26% at 34% 60%,rgba(110,175,205,.13),transparent),radial-gradient(ellipse 30% 30% at 68% 36%,rgba(150,190,215,.11),transparent)}
 #burst h1 small{font-size:50px;font-weight:700;color:#fff;text-shadow:0 2px 12px #000}
 #burst #title{background:linear-gradient(105deg,transparent 44%,#fff 50%,transparent 56%) 150% 0/300% 100% no-repeat,linear-gradient(#fff1cc 20%,#eeb04c 88%);-webkit-background-clip:text;background-clip:text}
 .burst #title{animation:zoomin .8s .25s cubic-bezier(.2,.9,.2,1) backwards,shine 9s 1.2s ease-in-out infinite}
@@ -239,14 +232,16 @@ html,body{width:100%;height:100%;background:transparent}
 #burst h1{top:436px;height:208px;display:flex;align-items:center;justify-content:center}#burst #title{line-height:1.1;white-space:nowrap}.burst #title{animation-delay:.75s,2s}
 /* real mirrors, divines and exalts, all toned to the same gold, drift round the middle and stay upright */
 .s1{--sp:90s}.s2{--sp:64s}div.spin{position:absolute;inset:0}.burst .spin{animation:turn var(--sp) linear infinite}
-.spin img{position:absolute;object-fit:contain;filter:grayscale(1) brightness(1.25) sepia(1) saturate(1.9) hue-rotate(-8deg);opacity:.62}.s2 img{opacity:.45}
+.spin img{position:absolute;object-fit:contain;opacity:.62}.s2 img{opacity:.45}
 .burst .spin img{animation:turn var(--sp) linear infinite reverse}
 /* Hurry up sits top left; the lifeline clocks stay beside the camera */
 #vote{transition:opacity .4s,transform .4s,background .4s}#stage #vote.hurry{left:40px;top:40px;width:230px;height:180px;padding:0 12px}#vote.hurry span{font-size:27px}#vote.hurry b{font-size:92px}
 /* end screen recap */
 #end{bottom:36px}#end h1{font-size:96px}
 #recap{width:1240px;margin:0 auto;background:#0b2329;border:3px solid #d9a14e;color:#fff}
-#won{padding:22px 40px 24px}#won span,#won b,#won i{display:block;font-style:normal}#won span{font-size:32px;font-weight:600;color:#bfe3e6}#won b{font-size:92px;line-height:1.1;font-weight:800;color:#ffb850}#won b.long{font-size:58px}#won i{font-size:32px;font-weight:600;margin-top:6px}#won i:empty{display:none}
+#won{padding:22px 40px 24px}#won span,#won b,#won i{display:block;font-style:normal}#won span{font-size:32px;font-weight:600;color:#bfe3e6}#won b{font-size:92px;line-height:1.1;font-weight:800;color:#ffb850}#won b.long{font-size:58px}#won i{font-size:32px;font-weight:600;margin-top:6px}#won i:empty{display:none}#won i{white-space:pre-line}
+/* A win is only the word, low on the screen, so his face stays in view. */
+.won #recap{display:none}.won #end{bottom:70px}.won #end h1{font-size:172px;line-height:1;letter-spacing:.01em}
 #facts{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin:0;border-top:2px solid #2d5a62}#facts div{padding:16px 20px 20px}#facts div+div{border-left:2px solid #2d5a62}#facts dt{font-size:26px;color:#bfe3e6}#facts dd{margin:2px 0 0;font-size:34px;font-weight:700}
 /* only in previews: a setting on the streaming PC must not change what viewers see */
 @media (prefers-reduced-motion:reduce){.preview *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
@@ -283,7 +278,7 @@ html,body{width:100%;height:100%;background:transparent}
   </svg></div>
   <div id="shards"></div>
   <div id="shade"></div>
-  <div id="burst"><svg viewBox="0 0 1920 1080" id="cracks"></svg>
+  <div id="burst"><svg viewBox="0 0 1920 1080" id="cracks"></svg><canvas id="light" width="960" height="540"></canvas>
     <div id="emblem"><div class="sheen"></div><div class="spin s1"><img alt="" src="orbs/mirror.webp" style="left:644.5px;top:406.3px;width:65px;height:65px;rotate:-3deg"><img alt="" src="orbs/divine.webp" style="left:633.2px;top:518.5px;width:67px;height:67px;rotate:-10deg"><img alt="" src="orbs/exalted.webp" style="left:575.1px;top:579.1px;width:68px;height:68px;rotate:-4deg"><img alt="" src="orbs/mirror.webp" style="left:504.7px;top:641.3px;width:64px;height:64px;rotate:-12deg"><img alt="" src="orbs/divine2.webp" style="left:392.8px;top:654.9px;width:68px;height:68px;rotate:-8deg"><img alt="" src="orbs/exalted2.webp" style="left:299.6px;top:616.9px;width:63px;height:63px;rotate:-13deg"><img alt="" src="orbs/mirror.webp" style="left:226.5px;top:551.8px;width:70px;height:70px;rotate:-6deg"><img alt="" src="orbs/divine.webp" style="left:187.6px;top:472.3px;width:68px;height:68px;rotate:-10deg"><img alt="" src="orbs/exalted.webp" style="left:181.9px;top:357.0px;width:70px;height:70px;rotate:-8deg"><img alt="" src="orbs/mirror.webp" style="left:233.3px;top:268.6px;width:69px;height:69px;rotate:-7deg"><img alt="" src="orbs/divine2.webp" style="left:301.3px;top:223.8px;width:65px;height:65px;rotate:-4deg"><img alt="" src="orbs/exalted2.webp" style="left:383.5px;top:182.0px;width:65px;height:65px;rotate:-9deg"><img alt="" src="orbs/mirror.webp" style="left:484.9px;top:188.2px;width:70px;height:70px;rotate:-2deg"><img alt="" src="orbs/divine.webp" style="left:573.5px;top:244.8px;width:64px;height:64px;rotate:1deg"><img alt="" src="orbs/exalted.webp" style="left:630.0px;top:322.1px;width:67px;height:67px;rotate:13deg"></div><div class="spin s2"><img alt="" src="orbs/mirror.webp" style="left:559.7px;top:469.9px;width:61px;height:61px;rotate:7deg"><img alt="" src="orbs/divine2.webp" style="left:494.6px;top:547.0px;width:67px;height:67px;rotate:-3deg"><img alt="" src="orbs/exalted2.webp" style="left:391.9px;top:572.1px;width:60px;height:60px;rotate:6deg"><img alt="" src="orbs/mirror.webp" style="left:299.5px;top:521.9px;width:66px;height:66px;rotate:-11deg"><img alt="" src="orbs/divine.webp" style="left:275.1px;top:417.3px;width:61px;height:61px;rotate:-5deg"><img alt="" src="orbs/exalted.webp" style="left:294.9px;top:323.4px;width:64px;height:64px;rotate:15deg"><img alt="" src="orbs/mirror.webp" style="left:392.6px;top:275.4px;width:62px;height:62px;rotate:8deg"><img alt="" src="orbs/divine2.webp" style="left:501.7px;top:282.4px;width:59px;height:59px;rotate:-13deg"><img alt="" src="orbs/exalted2.webp" style="left:559.8px;top:365.5px;width:57px;height:57px;rotate:6deg"></div><svg class="ticks" viewBox="0 0 900 900"><g stroke="#ffd58a" stroke-width="3"><line x1="750.0" y1="450.0" x2="726.0" y2="450.0"/><line x1="748.9" y1="476.1" x2="736.9" y2="475.1"/><line x1="745.4" y1="502.1" x2="733.6" y2="500.0"/><line x1="739.8" y1="527.6" x2="728.2" y2="524.5"/><line x1="731.9" y1="552.6" x2="720.6" y2="548.5"/><line x1="721.9" y1="576.8" x2="711.0" y2="571.7"/><line x1="709.8" y1="600.0" x2="689.0" y2="588.0"/><line x1="695.7" y1="622.1" x2="685.9" y2="615.2"/><line x1="679.8" y1="642.8" x2="670.6" y2="635.1"/><line x1="662.1" y1="662.1" x2="653.6" y2="653.6"/><line x1="642.8" y1="679.8" x2="635.1" y2="670.6"/><line x1="622.1" y1="695.7" x2="615.2" y2="685.9"/><line x1="600.0" y1="709.8" x2="588.0" y2="689.0"/><line x1="576.8" y1="721.9" x2="571.7" y2="711.0"/><line x1="552.6" y1="731.9" x2="548.5" y2="720.6"/><line x1="527.6" y1="739.8" x2="524.5" y2="728.2"/><line x1="502.1" y1="745.4" x2="500.0" y2="733.6"/><line x1="476.1" y1="748.9" x2="475.1" y2="736.9"/><line x1="450.0" y1="750.0" x2="450.0" y2="726.0"/><line x1="423.9" y1="748.9" x2="424.9" y2="736.9"/><line x1="397.9" y1="745.4" x2="400.0" y2="733.6"/><line x1="372.4" y1="739.8" x2="375.5" y2="728.2"/><line x1="347.4" y1="731.9" x2="351.5" y2="720.6"/><line x1="323.2" y1="721.9" x2="328.3" y2="711.0"/><line x1="300.0" y1="709.8" x2="312.0" y2="689.0"/><line x1="277.9" y1="695.7" x2="284.8" y2="685.9"/><line x1="257.2" y1="679.8" x2="264.9" y2="670.6"/><line x1="237.9" y1="662.1" x2="246.4" y2="653.6"/><line x1="220.2" y1="642.8" x2="229.4" y2="635.1"/><line x1="204.3" y1="622.1" x2="214.1" y2="615.2"/><line x1="190.2" y1="600.0" x2="211.0" y2="588.0"/><line x1="178.1" y1="576.8" x2="189.0" y2="571.7"/><line x1="168.1" y1="552.6" x2="179.4" y2="548.5"/><line x1="160.2" y1="527.6" x2="171.8" y2="524.5"/><line x1="154.6" y1="502.1" x2="166.4" y2="500.0"/><line x1="151.1" y1="476.1" x2="163.1" y2="475.1"/><line x1="150.0" y1="450.0" x2="174.0" y2="450.0"/><line x1="151.1" y1="423.9" x2="163.1" y2="424.9"/><line x1="154.6" y1="397.9" x2="166.4" y2="400.0"/><line x1="160.2" y1="372.4" x2="171.8" y2="375.5"/><line x1="168.1" y1="347.4" x2="179.4" y2="351.5"/><line x1="178.1" y1="323.2" x2="189.0" y2="328.3"/><line x1="190.2" y1="300.0" x2="211.0" y2="312.0"/><line x1="204.3" y1="277.9" x2="214.1" y2="284.8"/><line x1="220.2" y1="257.2" x2="229.4" y2="264.9"/><line x1="237.9" y1="237.9" x2="246.4" y2="246.4"/><line x1="257.2" y1="220.2" x2="264.9" y2="229.4"/><line x1="277.9" y1="204.3" x2="284.8" y2="214.1"/><line x1="300.0" y1="190.2" x2="312.0" y2="211.0"/><line x1="323.2" y1="178.1" x2="328.3" y2="189.0"/><line x1="347.4" y1="168.1" x2="351.5" y2="179.4"/><line x1="372.4" y1="160.2" x2="375.5" y2="171.8"/><line x1="397.9" y1="154.6" x2="400.0" y2="166.4"/><line x1="423.9" y1="151.1" x2="424.9" y2="163.1"/><line x1="450.0" y1="150.0" x2="450.0" y2="174.0"/><line x1="476.1" y1="151.1" x2="475.1" y2="163.1"/><line x1="502.1" y1="154.6" x2="500.0" y2="166.4"/><line x1="527.6" y1="160.2" x2="524.5" y2="171.8"/><line x1="552.6" y1="168.1" x2="548.5" y2="179.4"/><line x1="576.8" y1="178.1" x2="571.7" y2="189.0"/><line x1="600.0" y1="190.2" x2="588.0" y2="211.0"/><line x1="622.1" y1="204.3" x2="615.2" y2="214.1"/><line x1="642.8" y1="220.2" x2="635.1" y2="229.4"/><line x1="662.1" y1="237.9" x2="653.6" y2="246.4"/><line x1="679.8" y1="257.2" x2="670.6" y2="264.9"/><line x1="695.7" y1="277.9" x2="685.9" y2="284.8"/><line x1="709.8" y1="300.0" x2="689.0" y2="312.0"/><line x1="721.9" y1="323.2" x2="711.0" y2="328.3"/><line x1="731.9" y1="347.4" x2="720.6" y2="351.5"/><line x1="739.8" y1="372.4" x2="728.2" y2="375.5"/><line x1="745.4" y1="397.9" x2="733.6" y2="400.0"/><line x1="748.9" y1="423.9" x2="736.9" y2="424.9"/></g></svg>
       <svg viewBox="0 0 900 900"><defs><path id="arc" d="M104 450A346 346 0 0 1 796 450"/><path id="arc2" d="M69 450A381 381 0 0 0 831 450"/></defs>
         <g fill="none"><circle cx="450" cy="450" r="425" stroke="url(#au)" stroke-width="12"/><circle cx="450" cy="450" r="408" stroke="#ffd58a" stroke-width="2" opacity=".5"/><circle cx="450" cy="450" r="314" stroke="url(#au)" stroke-width="4"/></g>
@@ -314,9 +309,22 @@ const boxes=[[130,161],[990,161],[130,265],[990,265]].map(([x,y],i)=>{const d=el
 // Broken mirror: strands, the pieces between them, and light that runs along the strands.
 {const strands=[];for(let i=0;i<22;i++){const a=i/22*6.28+Math.random()*.16;let x=960,y=540;const pts=[[x,y]];for(let k=0;k<7;k++){const l=130+Math.random()*90,b=a+(Math.random()-.5)*.55;x+=Math.cos(b)*l;y+=Math.sin(b)*l;pts.push([x|0,y|0])}strands.push(pts)}
 const line=p=>'M'+p.map(q=>q.join(' ')).join('L');
-$('cracks').innerHTML='<defs><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dff6ff" stop-opacity="0"/><stop offset=".5" stop-color="#dff6ff"/><stop offset="1" stop-color="#8fc6e6" stop-opacity="0"/></linearGradient></defs><g>'+strands.map((p,i)=>i%3?'':`<path class="facet" style="--t:${(8+Math.random()*5).toFixed(1)}s;--dl:${(.8+Math.random()*6).toFixed(1)}s" d="${line([...p,...[...strands[(i+1)%22]].reverse()])}Z"/>`).join('')
-+strands.map(p=>`<path pathLength="1" style="stroke-width:${(1.1+Math.random()*1.5).toFixed(1)};opacity:${(.4+Math.random()*.35).toFixed(2)}" d="${line(p)}"/>`).join('')
-+strands.map((p,i)=>i%4!==1?'':`<path class="glint" pathLength="1" style="--t:${(7+Math.random()*4).toFixed(1)}s;--dl:${(.7+Math.random()*4).toFixed(1)}s" d="${line(p)}"/>`).join('')+'</g>'}
+$('cracks').innerHTML='<g>'+strands.map(p=>`<path pathLength="1" style="stroke-width:${(1.1+Math.random()*1.5).toFixed(1)};opacity:${(.4+Math.random()*.35).toFixed(2)}" d="${line(p)}"/>`).join('')
++'</g>';
+  const g=$('light').getContext('2d');g.scale(.5,.5);g.lineCap='round';
+  const facets=strands.flatMap((p,i)=>{if(i%3)return [];const q=[...p,...[...strands[(i+1)%22]].reverse()],xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),f=g.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys));f.addColorStop(0,'rgba(223,246,255,0)');f.addColorStop(.5,'rgba(223,246,255,1)');f.addColorStop(1,'rgba(143,198,230,0)');return [{path:new Path2D(line(q)+'Z'),f,t:8+Math.random()*5,dl:.8+Math.random()*6}]});
+  const glints=strands.filter((_,i)=>i%4===1).map(p=>{const at=[0];for(let k=1;k<p.length;k++)at.push(at[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));return{p,at,t:7+Math.random()*4,dl:.7+Math.random()*4}});
+  // The bit of a strand between two distances from the middle.
+  const piece=({p,at},a,b)=>{g.beginPath();let on=false;for(let k=1;k<p.length;k++){const A=Math.max(a,at[k-1]),B=Math.min(b,at[k]);if(A>=B)continue;const pt=d=>{const f=(d-at[k-1])/(at[k]-at[k-1]);return[p[k-1][0]+(p[k][0]-p[k-1][0])*f,p[k-1][1]+(p[k][1]-p[k-1][1])*f]};if(!on)g.moveTo(...pt(A));on=true;g.lineTo(...pt(B))}g.stroke()};
+  let began=0,last=0;
+  const draw=now=>{requestAnimationFrame(draw);if(!st.classList.contains('burst')||!st.classList.contains('on')){began=0;return}
+    if(now-last<30)return;last=now;began||=now;const t=(now-began)/1000;g.clearRect(0,0,1920,1080);
+    for(const f of facets){const u=t<f.dl?0:(t-f.dl)%f.t/f.t,a=u<.35?0:u<.67?(u-.35)/.32:(1-u)/.33;if(a<=0)continue;g.globalAlpha=a*a*(3-2*a)*.16;g.fillStyle=f.f;g.fill(f.path)}
+    g.strokeStyle='#d8f3ff';g.lineWidth=2.8;
+    for(const l of glints){const u=t<l.dl?1:(t-l.dl)%l.t/l.t;if(u>=.7)continue;const full=l.at[l.at.length-1],d=(u/.7)**1.6;g.globalAlpha=u<.15?u/.15*.7:u<.55?.7-(u-.15)/4:.6*(.7-u)/.15;piece(l,d*full,(d+.07)*full)}};
+  requestAnimationFrame(draw);
+  // The orbs get their gold tone once, not on every frame.
+  const toned={};document.querySelectorAll('.spin img').forEach(i=>{const src=i.src;i.style.visibility='hidden';(toned[src]??=new Promise(ok=>{const m=new Image();m.onload=()=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;const x=c.getContext('2d');x.filter='grayscale(1) brightness(1.25) sepia(1) saturate(1.9) hue-rotate(-8deg)';x.drawImage(m,0,0);ok(c.toDataURL())};m.onerror=()=>ok(src);m.src=src})).then(u=>{i.src=u;i.style.visibility=''})})}
 // Thin gold edge on each box.
 const NS='http://www.w3.org/2000/svg';
 function edge(x,y,w,h,c,r){const m=h/2,v=document.createElementNS(NS,'svg');v.setAttribute('class','fr');v.setAttribute('width',w);v.setAttribute('height',h);v.style.cssText=`left:${x}px;top:${y}px`;
@@ -379,10 +387,10 @@ function render(n){
 const LIFE={mirror:'50/50',exalted:'Ask chat',divine:'Phone a friend'};
 function recap(n){
   const {kind,rung}=n.outcome,all=n.ladder.length,right=kind==='won'?all:n.q,prize=n.ladder[rung-1],[label,big,extra]=$('won').children;
-  $('endh').textContent={won:'Mirrornaire!',lost:'Wrong answer',walked:'He walks away'}[kind];
+  $('endh').textContent={won:'MIRRORNAIRE!!',lost:'Wrong answer',walked:'He walks away'}[kind];
   label.textContent=!prize?'He takes home':kind==='lost'?'Back to checkpoint '+rung+', he keeps':'He takes home';
   big.textContent=prize?prize.label:'Nothing';big.classList.toggle('long',big.textContent.length>20);
-  extra.textContent=n.ladder.slice(0,rung).map(x=>x.unlock).filter(Boolean).join(' · ');
+  extra.textContent=n.ladder.slice(0,rung).map(x=>x.unlock).filter(Boolean).join('\n');
   const used=Object.keys(LIFE).filter(k=>n.used[k]).map(k=>LIFE[k]);
   $('facts').replaceChildren();
   for(const [k,v] of [[kind==='lost'?'Lost on':kind==='won'?'Finished on':'Stopped at','Question '+(kind==='won'?all:n.q+1)],['Right answers',right+' of '+all],['Lifelines used',used.length===3?'All three':used.join(', ')||'None']]){const d=el('div',$('facts'));el('dt',d,k);el('dd',d,v)}
