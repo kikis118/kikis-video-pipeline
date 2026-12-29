@@ -247,6 +247,9 @@ html,body{width:100%;height:100%;background:transparent}
 #won{padding:22px 40px 24px}#won span,#won b,#won i{display:block;font-style:normal}#won span{font-size:32px;font-weight:600;color:#bfe3e6}#won b{font-size:92px;line-height:1.1;font-weight:800;color:#ffb850}#won b.long{font-size:58px}#won i{font-size:32px;font-weight:600;margin-top:6px}#won i:empty{display:none}#won i{white-space:pre-line}
 /* A win is only the word, low on the screen, so his face stays in view. */
 .won #recap{display:none}.won #end{bottom:70px}.won #end h1{font-size:172px;line-height:1;letter-spacing:.01em}
+/* It pops in, holds, goes away and comes back, every 2 seconds. */
+.won #endh{animation:zoomin .7s .45s cubic-bezier(.2,.9,.2,1) backwards,flash 2s 1.15s infinite}
+@keyframes flash{0%,62%{opacity:1;transform:none}70%{opacity:0;transform:scale(1.06)}86%{opacity:0;transform:scale(.8)}95%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
 #facts{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin:0;border-top:2px solid #2d5a62}#facts div{padding:16px 20px 20px}#facts div+div{border-left:2px solid #2d5a62}#facts dt{font-size:26px;color:#bfe3e6}#facts dd{margin:2px 0 0;font-size:34px;font-weight:700}
 /* only in previews: a setting on the streaming PC must not change what viewers see */
 @media (prefers-reduced-motion:reduce){.preview *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
@@ -393,7 +396,7 @@ const LIFE={mirror:'50/50',exalted:'Ask chat',divine:'Phone a friend'};
 function recap(n){
   const {kind,rung}=n.outcome,all=n.ladder.length,right=kind==='won'?all:n.q,prize=n.ladder[rung-1],[label,big,extra]=$('won').children;
   $('endh').textContent={won:'MIRRORNAIRE!!',lost:'Wrong answer',walked:'He walks away'}[kind];
-  label.textContent=!prize?'He takes home':kind==='lost'?'Back to checkpoint '+rung+', he keeps':'He takes home';
+  label.textContent=!prize?'Ghazzy takes home':kind==='lost'?'Back to checkpoint '+rung+', Ghazzy keeps':'Ghazzy takes home';
   big.textContent=prize?prize.label:'Nothing';big.classList.toggle('long',big.textContent.length>20);
   extra.textContent=n.ladder.slice(0,rung).map(x=>x.unlock).filter(Boolean).join('\n');
   const used=Object.keys(LIFE).filter(k=>n.used[k]).map(k=>LIFE[k]);
