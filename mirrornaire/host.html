@@ -21,6 +21,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
 <main id="panel" hidden>
   <div id="status"><span>Panel <b id="s-net"></b></span><span hidden><b id="s-show"></b></span><span>Twitch chat <b id="s-chat"></b></span></div>
   <p id="where"></p><h1 id="q"></h1><p id="note"></p>
+  <div id="opening"><h2>Name tags</h2><div class="g g2" id="tags"></div></div>
   <div class="g" id="ans"></div>
   <h2>Lifelines</h2><div class="g g3"><button data-c="mirror">Mirror<br><small>50/50</small></button><button data-c="exalted">Exalted<br><small>Ask chat</small></button><button data-c="divine">Divine<br><small>Phone a friend</small></button></div>
   <div class="g g2"><button data-c="stopTimer" id="stop">Stop timer</button><button data-c="fakeChat" id="fake">Test: fake votes</button></div>
@@ -43,17 +44,19 @@ function open_(){$('login').hidden=true;$('panel').hidden=$('dock').hidden=false
   es.onerror=async()=>{mark('s-net',0,'reconnecting');if(es.readyState===2){try{const r=await post('/command',{type:'check'});if(r.status===401)return login()}catch{}setTimeout(open_,1500)}}}
 function render(n){s=n;offset=n.now-Date.now();const o=n.phase==='options';
   mark('s-show',n.status.shows>0,n.status.shows>0?(n.status.shows>1?`open in ${n.status.shows} places`:'connected'):'not open');mark('s-chat',n.status.chat==='connected',n.status.chat);
-  const names={idle:'Not started',intro:'Intro is playing',ladder:'Showing the board',picture:'Picture is fullscreen',question:'Question is on screen',options:'Waiting for his answer',locked:'Answer locked in',revealed:'Answer revealed',ended:'Result is on screen'};
+  const names={idle:'Not started',intro:'Title screen is up',camera:'Only the cameras are showing',ladder:'Showing the board',picture:'Picture is fullscreen',question:'Question is on screen',options:'Waiting for his answer',locked:'Answer locked in',revealed:'Answer revealed',ended:'Result is on screen'};
   $('where').textContent=`Question ${n.q+1} of ${n.total}. ${names[n.phase]}${n.hidden?' (hidden from stream)':''}`;
   $('q').textContent=n.host.q;$('note').textContent=n.host.note;
   $('ans').replaceChildren(...n.host.options.map((t,i)=>{const b=document.createElement('button');b.className='ans'+(i===n.host.answer?' good':'')+(n.selected===i?' sel':'');b.disabled=!o||n.removed.includes(i);b.append('ABCD'[i]+'  '+t);
     if(n.vote){const p=document.createElement('i');p.textContent=n.vote.percent[i]+'%';b.append(p)}b.onclick=()=>cmd('select',i);return b}));
   document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;if(c in n.used)b.disabled=!o||n.used[c]||n.voteOpen});
+  $('opening').hidden=n.phase!=='camera';
+  if($('tags').children.length!==n.tags.length)$('tags').replaceChildren(...n.tags.map((_,i)=>{const b=document.createElement('button');b.onclick=()=>cmd('tag',i);return b}));
   $('undo').disabled=!n.canUndo;$('walk').disabled=!(n.q>0&&['ladder','picture','question','options'].includes(n.phase));$('fake').disabled=!n.voteOpen;
   $('pic').hidden=!n.host.image;$('pic').disabled=!['question','options','locked','revealed'].includes(n.phase);$('pic').textContent=n.big&&n.phase!=='picture'?'Shrink the picture':'Show picture fullscreen again';
   $('hide').textContent=n.hidden?'Bring show back':'Hide show now';
   $('next').textContent=n.nextLabel??'Tap his answer above';$('next').disabled=!n.nextLabel||n.voteOpen;tick()}
-function tick(){if(!s)return;const now=Date.now()+offset,c=s.call&&s.phase==='options'?s.call.endsAt-now:0,v=s.voteOpen?s.vote.closesAt-now:0,l=Math.max(c,v);const h=s.hurry?s.hurry.endsAt-now:0;$('hurry').disabled=s.phase!=='options'||(l>0&&h<=0);$('hurry').textContent=h<=0?'Hurry up (clock on screen only)':l>0?'Hurry up is on hold. Tap to remove it':`Remove hurry up (${Math.ceil(h/1000)}s)`;$('stop').disabled=l<=0;$('stop').textContent=l>0?`Stop timer (${Math.ceil(l/1000)}s)`:'Stop timer'}
+function tick(){if(!s)return;const now=Date.now()+offset;[...$('tags').children].forEach((b,i)=>{const up=s.tags[i].until>now;b.textContent=(up?'Hide name: ':'Show name: ')+s.tags[i].name;b.classList.toggle('sel',up)});const c=s.call&&s.phase==='options'?s.call.endsAt-now:0,v=s.voteOpen?s.vote.closesAt-now:0,l=Math.max(c,v);const h=s.hurry?s.hurry.endsAt-now:0;$('hurry').disabled=s.phase!=='options'||(l>0&&h<=0);$('hurry').textContent=h<=0?'Hurry up (clock on screen only)':l>0?'Hurry up is on hold. Tap to remove it':`Remove hurry up (${Math.ceil(h/1000)}s)`;$('stop').disabled=l<=0;$('stop').textContent=l>0?`Stop timer (${Math.ceil(l/1000)}s)`:'Stop timer'}
 setInterval(tick,250);
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c==='reset'&&!confirm('Start the whole show over?'))return;if(b.dataset.c==='walk'&&!confirm('End the game? He walks away and keeps the prize he has won so far.'))return;cmd(b.dataset.c)});
 $('hide').onclick=()=>cmd('hide',!s.hidden);$('next').onclick=()=>cmd('next');open_();

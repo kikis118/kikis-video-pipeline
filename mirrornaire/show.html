@@ -65,7 +65,7 @@ body{background:#060b0c;color:var(--bone);font-family:"Segoe UI",system-ui,sans-
 html,body{width:100%;height:100%;background:transparent}
 #stage{opacity:0;transition:opacity .5s}#stage.on{opacity:1}
 #stage{background:transparent}#cam{display:none}.preview #cam{display:block}
-#cam{left:0;top:0;width:1920px;height:1080px;outline:0}.burst #cam{opacity:0}
+#cam{left:0;top:0;width:1920px;height:1080px;outline:0}
 #burst video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #vote{opacity:0}.timer #vote{opacity:1;transform:none}
 #vote.closed{background:var(--panel);color:var(--bone)}
@@ -212,15 +212,17 @@ html,body{width:100%;height:100%;background:transparent}
 #rungs .rsafe{color:#9fdcff!important;background:#123a5a;box-shadow:inset 4px 0 #6cc6f5}#rungs .rsafe.rdone{background:#123a5a!important}#rungs .rsafe.rnow{color:#1a0c02!important;box-shadow:inset 6px 0 #6cc6f5}
 #rungs p{width:92px;text-align:right;font-size:22px;font-weight:700;line-height:26px;color:#fff;text-shadow:0 1px 5px #000,0 0 3px #000}
 /* intro: strands fade out behind the words, and the mirror never sits still */
-#burst{background:radial-gradient(circle at 50% 44%,#0d2329,#050c0e 75%)}
+/* See-through, so the (blurred) camera stays visible between the cracks. The blur itself is done in OBS. */
+#burst{background:rgba(5,14,17,.14)}#burst #cracks .pane{stroke:none;fill:#061216;animation:none;opacity:var(--o)}
+.preview .burst #cam{filter:blur(16px)}
 #emblem{position:absolute;left:510px;top:90px;width:900px;height:900px}#emblem svg{width:900px;height:900px}
-#emblem .sheen{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,rgba(8,22,28,.55) 30%,transparent 72%),conic-gradient(from 20deg,#10323c,#2f6675 9%,#143a45 16%,#0d2a33 34%,#3b7585 42%,#12343f 50%,#0d2a33 68%,#2b6070 77%,#10323c 88%,#10323c)}
+#emblem .sheen{position:absolute;inset:26px;border-radius:50%;opacity:.5;background:radial-gradient(circle,rgba(8,22,28,.55) 30%,transparent 72%),conic-gradient(from 20deg,#10323c,#2f6675 9%,#143a45 16%,#0d2a33 34%,#3b7585 42%,#12343f 50%,#0d2a33 68%,#2b6070 77%,#10323c 88%,#10323c)}
 #ktext,#ktext2{fill:#fff;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .burst #emblem{animation:zoomin .9s .1s cubic-bezier(.2,.9,.2,1) backwards}.burst .sheen{animation:turn 70s linear infinite}.burst .ticks{animation:turn 110s linear infinite reverse}
 .burst #plate{animation:unfold .6s .45s cubic-bezier(.2,.8,.2,1) backwards,textin .3s .45s backwards}
 @keyframes turn{to{transform:rotate(360deg)}}
 /* a dark feathered layer over the strands: far cheaper than masking something that moves */
-#burst #cracks{z-index:-1}#burst::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 620px at 50% 50%,rgba(6,16,20,.94) 66%,rgba(6,16,20,0) 100%)}
+#burst #cracks{z-index:-1}#burst::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 620px at 50% 50%,rgba(6,16,20,.2) 66%,rgba(6,16,20,0) 100%)}
 #cracks path{stroke:#a9d3da}
 /* The strands themselves stay still; only the light on them moves, on a small canvas. Redrawing the whole screen every frame made the intro stutter. */
 #light{position:absolute;inset:0;width:1920px;height:1080px;z-index:-1}
@@ -236,6 +238,9 @@ html,body{width:100%;height:100%;background:transparent}
 .burst .spin img{animation:turn var(--sp) linear infinite reverse}
 /* Hurry up sits top left; the lifeline clocks stay beside the camera */
 #vote{transition:opacity .4s,transform .4s,background .4s}#stage #vote.hurry{left:40px;top:40px;width:230px;height:180px;padding:0 12px}#vote.hurry span{font-size:27px}#vote.hurry b{font-size:92px}
+/* name tags on the cameras */
+.tag{left:0;width:640px;height:150px;transform:translateX(-105%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}.tag.r{left:auto;right:0;transform:translateX(105%)}.tag.r svg{transform:scaleX(-1)}.tag.r b,.tag.r span{left:auto;right:92px}.tag.up,.tag.r.up{transform:none}.tag svg{position:absolute;inset:0}
+.tag b,.tag span{position:absolute;left:92px;white-space:nowrap}.tag b{top:20px;font-size:62px;line-height:1.1;font-weight:800;color:#fff}.tag span{top:91px;font-size:32px;line-height:1.2;font-weight:600;color:#ffd58a}
 /* end screen recap */
 #end{bottom:36px}#end h1{font-size:96px}
 #recap{width:1240px;margin:0 auto;background:#0b2329;border:3px solid #d9a14e;color:#fff}
@@ -309,7 +314,7 @@ const boxes=[[130,161],[990,161],[130,265],[990,265]].map(([x,y],i)=>{const d=el
 // Broken mirror: strands, the pieces between them, and light that runs along the strands.
 {const strands=[];for(let i=0;i<22;i++){const a=i/22*6.28+Math.random()*.16;let x=960,y=540;const pts=[[x,y]];for(let k=0;k<7;k++){const l=130+Math.random()*90,b=a+(Math.random()-.5)*.55;x+=Math.cos(b)*l;y+=Math.sin(b)*l;pts.push([x|0,y|0])}strands.push(pts)}
 const line=p=>'M'+p.map(q=>q.join(' ')).join('L');
-$('cracks').innerHTML='<g>'+strands.map(p=>`<path pathLength="1" style="stroke-width:${(1.1+Math.random()*1.5).toFixed(1)};opacity:${(.4+Math.random()*.35).toFixed(2)}" d="${line(p)}"/>`).join('')
+$('cracks').innerHTML='<g>'+strands.map((p,i)=>{const far=q=>{const [x,y]=q[7];return[...q,[960+(x-960)*2|0,540+(y-540)*2|0]]};return`<path class="pane" style="--o:${[.04,.4,.16,.5,.06,.3,.2][i%7]}" d="${line([...far(p),...far(strands[(i+1)%22]).reverse()])}Z"/>`}).join('')+strands.map(p=>`<path pathLength="1" style="stroke-width:${(1.1+Math.random()*1.5).toFixed(1)};opacity:${(.4+Math.random()*.35).toFixed(2)}" d="${line(p)}"/>`).join('')
 +'</g>';
   const g=$('light').getContext('2d');g.scale(.5,.5);g.lineCap='round';
   const facets=strands.flatMap((p,i)=>{if(i%3)return [];const q=[...p,...[...strands[(i+1)%22]].reverse()],xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),f=g.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys));f.addColorStop(0,'rgba(223,246,255,0)');f.addColorStop(.5,'rgba(223,246,255,1)');f.addColorStop(1,'rgba(143,198,230,0)');return [{path:new Path2D(line(q)+'Z'),f,t:8+Math.random()*5,dl:.8+Math.random()*6}]});
@@ -395,7 +400,13 @@ function recap(n){
   $('facts').replaceChildren();
   for(const [k,v] of [[kind==='lost'?'Lost on':kind==='won'?'Finished on':'Stopped at','Question '+(kind==='won'?all:n.q+1)],['Right answers',right+' of '+all],['Lifelines used',used.length===3?'All three':used.join(', ')||'None']]){const d=el('div',$('facts'));el('dt',d,k);el('dd',d,v)}
 }
-function clock(){if(!s)return;const now=Date.now()+offset,v=s.vote,c=s.call;let left=null,text='',closed=false,hurry=false;
+// "until" is a time, so a tag leaves without another message.
+// Kikis stands on the right, GhazzyTV on the left.
+const tags=['tag r','tag'].map(side=>{const d=el('div',st);d.className=side;d.style.top='790px';d.innerHTML='<svg viewBox="0 0 640 150"><path d="M-10 3H585L637 75L585 147H-10Z" fill="#0b2329" stroke="url(#au)" stroke-width="5"/><path d="M46 28V122" stroke="url(#au)" stroke-width="8"/></svg>';return{d,name:el('b',d),role:el('span',d)}});
+function opening(now){
+  tags.forEach((t,i)=>{const n=s.tags?.[i];if(n){t.name.textContent=n.name;t.role.textContent=n.role}t.d.classList.toggle('up',Boolean(n&&s.phase==='camera'&&n.until>now))});
+}
+function clock(){if(!s)return;opening(Date.now()+offset);const now=Date.now()+offset,v=s.vote,c=s.call;let left=null,text='',closed=false,hurry=false;
   if(s.phase==='options'){if(c&&now<c.endsAt){left=c.endsAt-now;text='Phone a friend'}
     else if(v&&now<v.endsAt){left=v.endsAt-now;text='Chat, type A,\u00a0B,\u00a0C\u00a0or\u00a0D'}
     else if(v&&now<v.closesAt){closed=true;text='Last votes coming in'}

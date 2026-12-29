@@ -15,7 +15,7 @@
     links.forEach((a, i) => { if (items[i][0] === at) { a.setAttribute('aria-current', 'page'); nav.scrollLeft = a.offsetLeft - 40; } else a.removeAttribute('aria-current'); });
   }
   addEventListener('hashchange', here); here();
-  const names = { idle: 'Not started', intro: 'Live: intro', ladder: 'Live: board', ended: 'Live: result' };
+  const names = { idle: 'Not started', intro: 'Live: title screen', camera: 'Live: cameras only', ladder: 'Live: board', ended: 'Live: result' };
   async function poll() {
     if (document.hidden) return;
     try {

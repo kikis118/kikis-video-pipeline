@@ -2,10 +2,15 @@
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 const fresh = () => ({
-  phase: 'idle', // idle > intro > ladder > (picture) > question > options > locked > revealed > ended
+  phase: 'idle', // idle > intro > camera > ladder > (picture) > question > options > locked > revealed > ended
   q: 0, selected: null, removed: [], used: { mirror: false, exalted: false, divine: false },
-  vote: null, call: null, outcome: null, hidden: false, hurry: null,
+  vote: null, call: null, outcome: null, hidden: false, hurry: null, tags: [0, 0],
 });
+// Name tags on the cameras-only step. A tag leaves by itself.
+const NAMES = [{ name: 'Kikis', role: 'The host' }, { name: 'GhazzyTV', role: 'Participant' }];
+const TAG_SECONDS = 8;
+// These never need an undo step.
+const COSMETIC = ['hide', 'hurry', 'tag'];
 
 // Whole percentages that always add up to 100.
 function percentages(counts) {
@@ -41,7 +46,8 @@ class Game {
     const s = this.state;
     switch (s.phase) {
       case 'idle': return 'Start show';
-      case 'intro': return 'Go to the board';
+      case 'intro': return 'Show the cameras';
+      case 'camera': return 'Go to the board';
       case 'ladder': return this.question.image ? 'Show the picture' : `Show question ${s.q + 1}`;
       case 'picture': return 'Shrink it, show the question';
       case 'question': return 'Show the answers';
@@ -79,7 +85,7 @@ class Game {
     const before = structuredClone(this.state);
     const error = this.apply(type, value);
     if (error) { this.state = before; return error; }
-    if (!['hide', 'hurry'].includes(type)) { this.history.push(before); if (this.history.length > 40) this.history.shift(); }
+    if (!COSMETIC.includes(type)) { this.history.push(before); if (this.history.length > 40) this.history.shift(); }
     this.rev++;
     return null;
   }
@@ -137,6 +143,12 @@ class Game {
         if (!['ladder', 'picture', 'question', 'options'].includes(s.phase) || s.q === 0) return 'Cannot walk away now';
         s.outcome = { kind: 'walked', rung: s.q }; s.phase = 'ended'; s.call = null; s.vote = null;
         return null;
+      case 'tag': {
+        if (s.phase !== 'camera') return 'Show the cameras first';
+        if (!NAMES[value]) return 'No such name';
+        const tags = [...(s.tags ?? [0, 0])]; tags[value] = tags[value] > this.now() ? 0 : this.now() + TAG_SECONDS * 1000;
+        s.tags = tags; return null;
+      }
       case 'hide': s.hidden = Boolean(value); return null;
       case 'reset': this.state = fresh(); return null;
       default: return 'Unknown command';
@@ -147,7 +159,8 @@ class Game {
     const s = this.state;
     switch (s.phase) {
       case 'idle': this.state = { ...fresh(), phase: 'intro' }; return null;
-      case 'intro': s.phase = 'ladder'; return null;
+      case 'intro': s.phase = 'camera'; s.tags = [0, 0]; return null;
+      case 'camera': s.phase = 'ladder'; s.tags = [0, 0]; return null;
       case 'ladder': s.phase = this.question.image ? 'picture' : 'question'; return null;
       case 'picture': s.phase = 'question'; return null;
       case 'question': s.phase = 'options'; return null;
@@ -198,6 +211,7 @@ class Game {
       preload: s.phase === 'ladder' ? this.question.image ?? null : null, // fetched early so it opens at once
       options: showO ? this.question.options : null,
       selected: s.selected, removed: s.removed, used: s.used, vote: this.tally(), call: s.call, hurry: s.hurry ?? null, outcome: s.outcome,
+      tags: NAMES.map((n, i) => ({ ...n, until: s.phase === 'camera' ? s.tags?.[i] ?? 0 : 0 })),
       answer: s.phase === 'revealed' ? this.question.answer : null,
     };
   }
