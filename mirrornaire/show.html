@@ -253,6 +253,32 @@ html,body{width:100%;height:100%;background:transparent}
 .won #endh{animation:zoomin .7s .45s cubic-bezier(.2,.9,.2,1) backwards,flash 2s 1.15s infinite}
 @keyframes flash{0%,62%{opacity:1;transform:none}70%{opacity:0;transform:scale(1.06)}86%{opacity:0;transform:scale(.8)}95%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
 #facts{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin:0;border-top:2px solid #2d5a62}#facts div{padding:16px 20px 20px}#facts div+div{border-left:2px solid #2d5a62}#facts dt{font-size:26px;color:#bfe3e6}#facts dd{margin:2px 0 0;font-size:34px;font-weight:700}
+/* A lifeline gets used: its orb flies to the middle, bursts, and leaves a stamp behind in the corner */
+#cast{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;display:none}#cast.go{display:block}#stage #cast.go~#vote:not(.hurry){opacity:0;transition:none}
+#cast>*{position:absolute;left:960px;top:330px}
+#cast .cdim{left:0;top:0;width:1920px;height:1080px;background:radial-gradient(circle 1100px at 960px 330px,rgba(3,8,10,.82),rgba(3,8,10,.55) 55%,rgba(3,8,10,.25));animation:cdim 2.9s both}
+@keyframes cdim{0%,100%{opacity:0}14%,80%{opacity:1}}
+#cast .crays{width:1300px;height:1300px;margin:-650px;opacity:0;-webkit-mask:radial-gradient(#000 8%,transparent 62%);mask:radial-gradient(#000 8%,transparent 62%);background:repeating-conic-gradient(var(--c) 0 5deg,transparent 9deg 21deg,var(--c) 24deg,transparent 27deg 40deg);animation:crays 2.2s .62s both}
+@keyframes crays{0%{opacity:0;transform:scale(.2)}14%{opacity:.75}70%{opacity:.4}100%{opacity:0;transform:scale(1.15) rotate(28deg)}}
+#cast .cglow{width:760px;height:760px;margin:-380px;background:radial-gradient(#fff,var(--c) 22%,transparent 66%);animation:cglow 1.5s .6s both}
+@keyframes cglow{0%{opacity:0;transform:scale(.2)}12%{opacity:1;transform:scale(1)}45%{opacity:.4}100%{opacity:0;transform:scale(1.25)}}
+#cast .cring{width:300px;height:300px;margin:-150px;border-radius:50%;border:10px solid var(--c);animation:cring 1s .62s cubic-bezier(.1,.7,.3,1) both}#cast .cring+.cring{border-width:4px;animation-duration:1.5s;animation-delay:.72s}
+@keyframes cring{0%{opacity:0;transform:scale(.3)}10%{opacity:1}100%{opacity:0;transform:scale(5)}}
+#cast .corb{width:210px;height:210px;margin:-105px;background:center/contain no-repeat;animation:corb 2.6s both}
+@keyframes corb{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}21%{transform:scale(1.25) rotate(-8deg)}24%{transform:scale(1)}78%{transform:scale(1.06);opacity:1}100%{transform:scale(1.5);opacity:0}}
+#cast.mirror .corb{animation:corbm .64s both}@keyframes corbm{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}85%{transform:scale(1.25)}99%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+#cast .cbit{animation:cbit var(--t) .62s cubic-bezier(.12,.7,.4,1) both}
+#cast.mirror .cbit{width:260px;height:260px;margin:-130px;background:center/contain no-repeat}
+#cast:not(.mirror) .cbit{width:46px;height:7px;margin:-3px -23px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--c) 60%,#fff)}
+@keyframes cbit{0%{opacity:0;transform:none}2%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s))}}
+#cast .cword{left:0;top:505px;width:1920px;text-align:center;color:#fffaf0;text-shadow:0 4px 22px #000,0 0 4px #000;animation:cword 2.2s .68s both}
+#cast .cword b{display:block;font-size:104px;line-height:1.05;font-weight:800;text-transform:uppercase;letter-spacing:.02em}#cast .cword span{font-size:42px;font-weight:700;color:var(--c)}
+@keyframes cword{0%{opacity:0;transform:scale(1.7)}12%{opacity:1;transform:scale(1)}82%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.04)}}
+#orbs>div{position:relative}#orbs .used:not(.going)::after{content:'USED';position:absolute;left:50%;top:26px;width:122px;margin-left:-61px;font-size:33px;line-height:44px;font-weight:800;letter-spacing:.06em;color:#fffaf0;background:#a8321f;border:3px solid #fffaf0;rotate:-9deg;animation:stamp .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(2.6)}60%{opacity:1;transform:scale(.92)}100%{transform:none}}
+#orbs .going .ic{animation:none!important;opacity:0!important;transition:none}
+.mcast .ans.gone>div,.mcast .ans.gone>i::before{transition:opacity .35s 1.15s,transform .35s 1.15s!important}
+
 /* only in previews: a setting on the streaming PC must not change what viewers see */
 @media (prefers-reduced-motion:reduce){.preview *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style></head><body>
@@ -298,6 +324,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="ladder"><ol id="lad"></ol></div>
   <div id="orbs"><div data-l="mirror"><span class="ic"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="40" rx="27" ry="35" fill="#54777b"/><ellipse cx="40" cy="40" rx="20" ry="28" fill="#bfe3e6"/><path d="M29 52L49 20M38 60L56 32" stroke="#fff" stroke-width="5"/></svg><img alt="" src="orbs/mirror.webp" onload="this.parentNode.classList.add('real')"></span>50/50</div><div data-l="exalted"><span class="ic"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="#8a5a22"/><circle cx="40" cy="40" r="26" fill="#d99a45"/><path d="M40 16l8 16 17 2-13 12 4 18-16-9-16 9 4-18-13-12 17-2z" fill="#f8d58e"/></svg><img alt="" src="orbs/exalted.webp" onload="this.parentNode.classList.add('real')"></span>Ask chat</div><div data-l="divine"><span class="ic"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="#8c8064"/><circle cx="40" cy="40" r="25" fill="#efe3bd"/><path d="M40 7v66" stroke="#8c8064" stroke-width="5"/><circle cx="40" cy="40" r="9" fill="#8c8064"/></svg><img alt="" src="orbs/divine.webp" onload="this.parentNode.classList.add('real')"></span>Phone a friend</div></div>
   <div id="rungs"></div>
+  <div id="cast"></div>
   <div id="vote"><span id="ttext"></span><b id="clock"></b></div>
   <div id="qa"><div class="bar" style="top:69px"></div><div class="bar" style="top:206px"></div><div class="bar" style="top:310px"></div>
     <div class="hex" id="question"><i></i><div></div></div></div>
@@ -373,7 +400,7 @@ const mark='<svg viewBox="0 0 24 24"><path d="M8 3.2A9.5 9.5 0 0 0 8 20.8M16 3.2
 function render(n){
   const p=s;s=n;offset=n.now-Date.now();const reveal=n.phase==='revealed',right=reveal&&n.answer===n.selected;
   const cls=['full','host',{intro:'burst',ladder:'ladder',question:'q',options:'q open',locked:'q open locked',revealed:'q open right',ended:'ended'}[n.phase]||''];if(n.outcome?.kind==='won')cls.push('won');
-  if(!n.hidden&&n.phase!=='idle')cls.push('on');for(const c of ['timer','big','thumb'])if(st.classList.contains(c))cls.push(c);st.className=cls.join(' ');
+  if(!n.hidden&&n.phase!=='idle')cls.push('on');for(const c of ['timer','big','thumb','mcast'])if(st.classList.contains(c))cls.push(c);st.className=cls.join(' ');
   if($('title').textContent!==n.title){const e=$('title');e.textContent=n.title;e.style.fontSize='160px';const w=e.offsetWidth;if(w>1080)e.style.fontSize=Math.floor(160*1080/w)+'px'}
   if($('kicker').textContent!==n.kicker){$('kicker').textContent=$('kicker2').textContent=n.kicker;$('ktext').style.fontSize=$('ktext2').style.fontSize=Math.min(54,Math.floor(1250/Math.max(1,n.kicker.length)))+'px'}
   let vid=$('burst').querySelector('video');
@@ -385,6 +412,9 @@ function render(n){
   n.ladder.forEach((r,i)=>{const now=i===n.q,done=i<n.q;
     el('div',$('rungs'),i+1).className=(r.safe?'rsafe ':'')+(done?'rdone':now?'rnow'+(reveal?right?' hit':' miss':''):'');
     const li=el('li',$('lad'));el('b',li,'Question '+(i+1));li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
+  // Only when it happens in front of us, not after a reload or an undo.
+  const spent=p&&p.rev!==n.rev&&!n.hidden&&n.phase==='options'?Object.keys(n.used).find(k=>n.used[k]&&!p.used[k]):null;
+  if(spent)cast(spent);else if(n.hidden||n.phase!=='options'||Object.keys(n.used).some(k=>p?.used[k]&&!n.used[k]))endCast();
   document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('used',n.used[e.dataset.l]));
   if(n.question){$('question').lastElementChild.textContent=n.question}
   picture(n);
@@ -398,6 +428,23 @@ function render(n){
   clock();
 }
 // The end screen: what he takes home, and how far he got.
+// The moment a lifeline is spent. About three seconds, and the clock beside it keeps running.
+let castEnd=0;
+function endCast(){clearTimeout(castEnd);$('cast').className='';$('cast').replaceChildren();st.classList.remove('mcast');document.querySelectorAll('.going').forEach(e=>e.classList.remove('going'))}
+function cast(k){
+  endCast();const c=$('cast'),slot=document.querySelector('[data-l='+k+']'),ic=slot.querySelector('.ic'),pic='url("'+slot.querySelector('img').src+'")';
+  let x=ic.offsetWidth/2,y=ic.offsetHeight/2;for(let e=ic;e&&e!==st;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}
+  c.style.setProperty('--fx',x-960+'px');c.style.setProperty('--fy',y-330+'px');c.style.setProperty('--c',{mirror:'#9fe6ee',exalted:'#ffc04d',divine:'#ffe9a8'}[k]);
+  for(const n of ['cdim','crays','cglow','cring','cring'])el('div',c).className=n;
+  const count=k==='mirror'?16:34;
+  for(let i=0;i<count;i++){const b=el('div',c),a=(i+(k==='mirror'?.5:Math.random()))/count*Math.PI*2,far=k==='mirror'?420+Math.random()*420:380+Math.random()*560;b.className='cbit';
+    if(k==='mirror'){const p=(q,d)=>(50+Math.cos(q)*d)+'% '+(50+Math.sin(q)*d)+'%',w=Math.PI/count,inner=i%2?0:14;b.style.backgroundImage=pic;b.style.clipPath='polygon('+[p(a-w,inner),p(a-w,60),p(a+w,60),p(a+w,inner+6)].join(',')+')'}
+    for(const [n,v] of [['--x',(k==='mirror'?Math.cos(a)*far:far)+'px'],['--y',(k==='mirror'?Math.sin(a)*far+180:0)+'px'],['--r',k==='mirror'?(Math.random()-.5)*300+'deg':'0deg'],['--s',k==='mirror'?1.5:1.2],['--t',.9+Math.random()*.8+'s']])b.style.setProperty(n,v);
+    if(k!=='mirror')b.style.rotate=a+'rad'}
+  const orb=el('div',c);orb.className='corb';orb.style.backgroundImage=pic;
+  const w=el('div',c);w.className='cword';el('b',w,LIFE[k]);el('span',w,'Lifeline used');
+  slot.classList.add('going');if(k==='mirror')st.classList.add('mcast');c.className=k+' go';void c.offsetWidth;castEnd=setTimeout(endCast,2950);
+}
 const LIFE={mirror:'50/50',exalted:'Ask chat',divine:'Phone a friend'};
 function recap(n){
   const {kind,rung}=n.outcome,all=n.ladder.length,right=kind==='won'?all:n.q,prize=n.ladder[rung-1],[label,big,extra]=$('won').children;
