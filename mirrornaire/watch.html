@@ -6,12 +6,14 @@
 *{box-sizing:border-box;margin:0}body{background:#15120f;color:#f4ecdf;font:16px/1.4 Kanit,"Segoe UI",system-ui,sans-serif;padding:16px 22px}
 main{max-width:calc((100vh - 170px)*16/9);min-width:min(100%,480px);margin:auto}iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid #463a2e;background:#000}
 div{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}h1{font-size:20px}p{color:#b8aa97;margin-top:12px}
-button{font:inherit;color:inherit;margin-left:auto;background:#1f1a16;border:1px solid #463a2e;border-radius:6px;min-height:40px;padding:6px 14px;cursor:pointer}button:focus-visible{outline:3px solid #eda143;outline-offset:2px}
+#volume{margin-left:auto;display:flex;align-items:center;gap:8px}#vol{accent-color:#eda143;width:150px}
+button{font:inherit;color:inherit;background:#1f1a16;border:1px solid #463a2e;border-radius:6px;min-height:40px;padding:6px 14px;cursor:pointer}button:focus-visible{outline:3px solid #eda143;outline-offset:2px}
 </style></head><body>
-<main><div><h1>What chat and Ghazzy see</h1><button id="snd" aria-pressed="false">Turn sound on here</button></div>
+<main><div><h1>What chat and Ghazzy see</h1><label id="volume">Volume <input id="vol" type="range" min="0" max="100"></label><button id="snd" aria-pressed="false">Turn sound on here</button></div>
 <iframe id="pv" title="The show, live" src="show.html?preview"></iframe>
-<p>Live copy of the show. The background stands in for the camera. Nothing you do here reaches the stream.</p></main>
+<p>Live copy of the show. The background stands in for the camera. Nothing you press here changes the show. With the sound on, this PC plays the music: if OBS records this PC, viewers hear it.</p></main>
 <script src="nav.js"></script>
 <script>
-let on=false;const b=document.getElementById('snd');b.onclick=()=>{on=!on;document.getElementById('pv').contentWindow.setSound(on);b.setAttribute('aria-pressed',on);b.textContent=on?'Turn sound off here':'Turn sound on here'};
+let on=false;const b=document.getElementById('snd');const vol=document.getElementById('vol'),level=()=>document.getElementById('pv').contentWindow.Sounds.volume((vol.value/100)**2);try{vol.value=localStorage.getItem('mirrornaire-volume')??60}catch{vol.value=60}vol.oninput=()=>{level();try{localStorage.setItem('mirrornaire-volume',vol.value)}catch{}};
+b.onclick=()=>{on=!on;level();document.getElementById('pv').contentWindow.setSound(on);b.setAttribute('aria-pressed',on);b.textContent=on?'Turn sound off here':'Turn sound on here'};
 </script></body></html>
