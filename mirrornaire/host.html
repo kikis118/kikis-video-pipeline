@@ -51,7 +51,7 @@ function render(n){s=n;offset=n.now-Date.now();const o=n.phase==='options';
     if(n.vote){const p=document.createElement('i');p.textContent=n.vote.percent[i]+'%';b.append(p)}b.onclick=()=>cmd('select',i);return b}));
   document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;if(c in n.used)b.disabled=!o||n.used[c]||n.voteOpen});
   $('tags').hidden=n.phase!=='camera'||n.hidden;
-  if($('tags').children.length!==n.tags.length)$('tags').replaceChildren(...n.tags.map((_,i)=>{const b=document.createElement('button');b.onclick=()=>cmd('tag',i);return b}));
+  if($('tags').children.length!==n.tags.length)$('tags').replaceChildren(...n.tags.map((_,i)=>{const b=document.createElement('button');b.style.order=-i;b.onclick=()=>cmd('tag',i);return b}));
   $('undo').disabled=!n.canUndo;$('walk').disabled=!(n.q>0&&['ladder','talk','picture','question','options'].includes(n.phase));$('fake').disabled=!n.voteOpen;
   $('pic').hidden=!n.host.image;$('pic').disabled=!['question','options','locked','revealed'].includes(n.phase);$('pic').textContent=n.big&&n.phase!=='picture'?'Shrink the picture':'Show picture fullscreen again';
   $('hide').hidden=n.hidden||['idle','camera','ladder','talk'].includes(n.phase); // already there, or the big button does it
