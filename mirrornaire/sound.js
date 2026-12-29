@@ -4,7 +4,7 @@
 window.Sounds = (() => {
   const LENGTH = { title: 76.8, think1: 24, think2: 21.76, think3: 19.2, lock: 8.4, clock: 8, win: 16 }; const LOOPS = Object.keys(LENGTH); // seconds: the file itself ends a hair later
   const HITS = ['cameras', 'board', 'question', 'answers', 'mirror', 'exalted', 'divine', 'locked', 'right', 'checkpoint', 'wrong', 'walk', 'tick'];
-  const HOME = new URL('sounds/', document.currentScript.src).href;
+  const HOME = new URL('sounds/', document.currentScript.src).href; const VERSION = new URL(document.currentScript.src).search;
   // Seconds, or 0 for a hit. The songs play to their end, fade out slowly and start again softly. What is not listed here is always our own.
   const LICENSED = { title: 176.8, think1: 124.8, think2: 160.8, think3: 64.8, clock: 16, win: 27.842, cameras: 0, right: 0, walk: 0, mirror: 0, exalted: 0 };
   const KEY = { title: 3, think1: 2, think2: 4, think3: 3, win: 2 }; // our hits are in D: how many semitones up each licensed track sits
@@ -13,12 +13,12 @@ window.Sounds = (() => {
   const length = {};
   async function licensed(name) {
     if (!(name in LICENSED)) return null; const k = await opened; if (!k) return null;
-    for (let i = 0; i < 4; i++) { try { const r = await fetch(HOME + 'es-' + name + '.bin'); if (r.status === 404) return null; if (r.ok) { const d = new Uint8Array(await r.arrayBuffer()); let open; try { open = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12)); } catch { return null; } const b = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(open); length[name] = LICENSED[name]; return b; } } catch { /* again */ } await new Promise((ok) => setTimeout(ok, 1000 * 2 ** i)); }
+    for (let i = 0; i < 4; i++) { try { const r = await fetch(HOME + 'es-' + name + '.bin' + VERSION); if (r.status === 404) return null; if (r.ok) { const d = new Uint8Array(await r.arrayBuffer()); let open; try { open = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, k, d.slice(12)); } catch { return null; } const b = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(open); length[name] = LICENSED[name]; return b; } } catch { /* again */ } await new Promise((ok) => setTimeout(ok, 1000 * 2 ** i)); }
     return null;
   }
   const made = {}; const own = new Set();
   // A missing file is asked for again, so a short dropout does not leave the show silent.
-  async function load(name) { const real = await licensed(name); if (real) return real; for (let wait = 1000; ; wait = Math.min(15000, wait * 2)) { try { const r = await fetch(HOME + name + '.ogg'); if (r.ok) return await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await r.arrayBuffer()); } catch { /* again */ } await new Promise((ok) => setTimeout(ok, wait)); } }
+  async function load(name) { const real = await licensed(name); if (real) return real; for (let wait = 1000; ; wait = Math.min(15000, wait * 2)) { try { const r = await fetch(HOME + name + '.ogg' + VERSION); if (r.ok) return await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await r.arrayBuffer()); } catch { /* again */ } await new Promise((ok) => setTimeout(ok, wait)); } }
   const get = (name) => (made[name] ??= load(name));
   // --- playing ---
   let ctx; let master; let bed; let on = true; let now = null; let wish = null; let volume = 1; const MUSIC = 0.5;

@@ -183,7 +183,7 @@ export function fakeChat(l) {
 // --- first time: load the show file made on Kikis' PC ---
 function setUp() {
   return new Promise((done) => {
-    const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:99;background:#121415;color:#f1eee7;display:grid;place-content:center;gap:14px;padding:24px;font:17px/1.4 "Segoe UI",system-ui,sans-serif';
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;inset:0;z-index:99;background:#121415;color:#f1eee7;display:grid;place-content:center;gap:14px;padding:24px;font:17px/1.4 Kanit,"Segoe UI",system-ui,sans-serif';
     box.innerHTML = '<h1 style="font-size:24px">No show here yet</h1><p>Choose the file mirrornaire-show.json to load the questions and prizes.</p><input type="file" accept=".json"><p role="alert" style="color:#e2725b"></p>';
     document.body.append(box); const [input, msg] = [box.querySelector('input'), box.lastElementChild];
     input.onchange = async () => {
