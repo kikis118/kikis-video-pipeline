@@ -48,7 +48,7 @@ class Game {
       case 'idle': return 'Start show';
       case 'intro': return 'Show the cameras';
       case 'camera': return 'Go to the board';
-      case 'ladder': return 'Back to full camera';
+      case 'ladder': return 'Show the full camera';
       case 'talk': return this.question.image ? 'Show the picture' : `Show question ${s.q + 1}`;
       case 'picture': return 'Shrink it, show the question';
       case 'question': return 'Show the answers';

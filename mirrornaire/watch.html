@@ -17,7 +17,7 @@ button{font:inherit;color:inherit;background:#1f1a16;border:1px solid #463a2e;bo
 const keep=k=>{try{localStorage.setItem('mirrornaire-key',k);return true}catch{return false}};{const k=new URLSearchParams(location.hash.slice(1)).get('key');if(k){keep(k);history.replaceState(null,'',location.pathname+location.search)}}
 </script>
 <iframe id="pv" title="The show, live" src="show.html?preview"></iframe>
-<p>Live copy of the show. The background stands in for the camera. Nothing you press here changes the show. With the sound on, this PC plays the music: if OBS records this PC, viewers hear it.</p></main>
+<p>Live copy of the show. The two people are drawn stand-ins; behind them is the background OBS uses. Nothing you press here changes the show. With the sound on, this PC plays the music: if OBS records this PC, viewers hear it.</p></main>
 <script src="nav.js"></script>
 <script>
 const music=document.getElementById('music'),[mt,ml]=music.children,pv=document.getElementById('pv');
