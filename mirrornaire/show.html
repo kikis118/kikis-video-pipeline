@@ -332,7 +332,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="picbg"></div><div id="pic"><img alt=""></div>
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
-<script src="sound.js?v=8d13d4628d"></script>
+<script src="sound.js?v=bac92cca1d"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -376,7 +376,7 @@ edge(130,0,1660,140,52,15);for(const [x,y] of [[130,161],[990,161],[130,265],[99
 function score(now){
   if(s.hidden||s.quiet)return Sounds.music(null);
   const level='think'+(s.q<4?1:s.q<7?2:3),running=(s.call&&now<s.call.endsAt)||(s.vote&&now<s.vote.closesAt)||(s.hurry&&now<s.hurry.endsAt);
-  Sounds.music({intro:s.introVideo?null:'title',ladder:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:s.phase==='camera'?1.6:s.phase==='revealed'?.15:.8});
+  Sounds.music({intro:s.introVideo?null:'title',camera:'title',ladder:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:s.phase==='camera'?2.5:s.phase==='revealed'?.15:.8,level:s.phase==='camera'?.25:1});
 }
 document.querySelectorAll('#orbs>div').forEach((e,i)=>e.style.setProperty('--i',i));
 for(let i=0;i<44;i++)el('i',$('shards')).style.cssText=`left:${Math.random()*100}%;--t:${2.6+Math.random()*2.4}s;--dl:${.4+Math.random()*2}s;--spin:${Math.random()*1400-700}deg;--col:${['#ffd58a','#f79a35','#cfe9ec','#fff6de'][i%4]}`;

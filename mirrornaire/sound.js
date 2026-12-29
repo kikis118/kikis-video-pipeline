@@ -22,14 +22,16 @@ window.Sounds = (() => {
   const get = (name) => (made[name] ??= load(name));
   // --- playing ---
   let ctx; let master; let bed; let on = true; let now = null; let wish = null; let volume = 1; const MUSIC = 0.5;
-  const LEVEL = { win: 1.3, lock: 0.75 }; let last = null;
+  const LEVEL = { win: 1.3, lock: 0.75 }; let last = null; let part = 1;
   function start() { if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = volume; master.connect(ctx.destination); bed = ctx.createGain(); bed.connect(master); } if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return ctx; }
   function quiet(fade) { if (!now) return; const { src, gain } = now; now = null; const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + fade); src.stop(t + fade + 0.05); }
-  function music(name, { fade = 0.8, delay = 0 } = {}) {
-    if (!on) name = null; if (name === wish) return; wish = name; if (name) last = name; if (!name) return ctx && quiet(fade);
+  // level: how loud, next to its usual volume. The same song at another level keeps playing and glides there.
+  function music(name, { fade = 0.8, delay = 0, level = 1 } = {}) {
+    if (!on) name = null; const moved = level !== part; part = level;
+    if (name === wish) { if (moved && now) { const g = now.gain.gain; const t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(MUSIC * (LEVEL[name] ?? 1) * part, t + fade); } return; } wish = name; if (name) last = name; if (!name) return ctx && quiet(fade);
     start(); quiet(fade);
     get(name).then((buffer) => { if (wish !== name || now) return; const src = ctx.createBufferSource(); const gain = ctx.createGain(); const t = ctx.currentTime + delay; src.buffer = buffer; src.loop = true; if (!own.has(name)) src.loopEnd = length[name] ?? LENGTH[name];
-      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(MUSIC * (LEVEL[name] ?? 1), t + (name === 'win' ? 0.02 : Math.max(0.05, fade * 0.6))); src.connect(gain).connect(bed); src.start(t); now = { name, src, gain }; });
+      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(MUSIC * (LEVEL[name] ?? 1) * part, t + (name === 'win' ? 0.02 : Math.max(0.05, fade * 0.6))); src.connect(gain).connect(bed); src.start(t); now = { name, src, gain }; });
   }
   function hit(name) {
     if (!on) return; start(); const asked = performance.now();
@@ -46,6 +48,6 @@ window.Sounds = (() => {
     volume(v) { volume = v; if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
     // Someone else's track in place of one of these, until the page closes. No file: back to the original.
     async use(name, file) { if (!file) { delete made[name]; own.delete(name); return; } const buffer = await start().decodeAudioData(await file.arrayBuffer()); made[name] = Promise.resolve(buffer); own.add(name); if (wish === name) { wish = null; quiet(0.2); music(name); } },
-    get playing() { return wish; },
+    get playing() { return wish; }, get level() { return now ? now.gain.gain.value : 0; },
   };
 })();
