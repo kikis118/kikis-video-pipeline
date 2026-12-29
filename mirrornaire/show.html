@@ -332,7 +332,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="picbg"></div><div id="pic"><img alt=""></div>
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
-<script src="sound.js?v=bac92cca1d"></script>
+<script src="sound.js?v=d99789933c"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -374,9 +374,9 @@ function edge(x,y,w,h,c,r){const m=h/2,v=document.createElementNS(NS,'svg');v.se
 edge(130,0,1660,140,52,15);for(const [x,y] of [[130,161],[990,161],[130,265],[990,265]]){}
 // Which music belongs to what is on screen. Asking again for what already plays does nothing.
 function score(now){
-  if(s.hidden||s.quiet)return Sounds.music(null);
+  if(s.quiet)return Sounds.music(null);const low=s.hidden||s.phase==='camera'||s.phase==='talk'; // only the cameras: people are talking
   const level='think'+(s.q<4?1:s.q<7?2:3),running=(s.call&&now<s.call.endsAt)||(s.vote&&now<s.vote.closesAt)||(s.hurry&&now<s.hurry.endsAt);
-  Sounds.music({intro:s.introVideo?null:'title',camera:'title',ladder:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:s.phase==='camera'?2.5:s.phase==='revealed'?.15:.8,level:s.phase==='camera'?.25:1});
+  Sounds.music({intro:s.introVideo?null:'title',camera:'title',ladder:level,talk:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:low?2.5:s.phase==='revealed'?.15:.8,level:!low?1:s.phase!=='camera'&&s.phase!=='intro'&&s.q<4?.4:.25});
 }
 document.querySelectorAll('#orbs>div').forEach((e,i)=>e.style.setProperty('--i',i));
 for(let i=0;i<44;i++)el('i',$('shards')).style.cssText=`left:${Math.random()*100}%;--t:${2.6+Math.random()*2.4}s;--dl:${.4+Math.random()*2}s;--spin:${Math.random()*1400-700}deg;--col:${['#ffd58a','#f79a35','#cfe9ec','#fff6de'][i%4]}`;
@@ -464,7 +464,7 @@ function recap(n){
 // Kikis stands on the right, GhazzyTV on the left.
 const tags=['tag r','tag'].map(side=>{const d=el('div',st);d.className=side;d.style.top='790px';d.innerHTML='<svg viewBox="0 0 640 150"><path d="M-10 3H585L637 75L585 147H-10Z" fill="#0b2329" stroke="url(#au)" stroke-width="5"/><path d="M46 28V122" stroke="url(#au)" stroke-width="8"/></svg>';return{d,name:el('b',d),role:el('span',d)}});
 function opening(now){
-  tags.forEach((t,i)=>{const n=s.tags?.[i];if(n){t.name.textContent=n.name;t.role.textContent=n.role}t.d.classList.toggle('up',Boolean(n&&s.phase==='camera'&&n.until>now))});
+  tags.forEach((t,i)=>{const n=s.tags?.[i];if(n){t.name.textContent=n.name;t.role.textContent=n.role}t.d.classList.toggle('up',Boolean(n&&(s.phase==='camera'||s.phase==='talk')&&n.until>now))});
 }
 function clock(){if(!s)return;opening(Date.now()+offset);score(Date.now()+offset);const now=Date.now()+offset,v=s.vote,c=s.call;let left=null,text='',closed=false,hurry=false;
   if(s.phase==='options'){if(c&&now<c.endsAt){left=c.endsAt-now;text='Phone a friend'}

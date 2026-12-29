@@ -18,7 +18,7 @@ li .on{background:var(--gold);color:#17120a;border-color:var(--gold)}label.file{
 <div id="top"><button id="run" disabled>Getting the sounds ready…</button><button id="stop">Stop</button><label>Volume <input id="vol" type="range" min="0" max="100" value="80"></label></div><p id="say" role="status"></p><p id="which"></p><label class="file" id="unlock" hidden style="display:inline-flex;margin-top:10px"><input type="file"><span>Unlock the Epidemic Sound tracks: choose your “Mirrornaire sound test” file</span></label>
 <h2>Music</h2><p>These repeat until the next step.</p><ul id="music"></ul>
 <h2>Hits</h2><p>Play one while music is on to hear how they sit together.</p><ul id="hits"></ul></main>
-<script src="nav.js"></script><script src="sound.js?v=bac92cca1d"></script>
+<script src="nav.js"></script><script src="sound.js?v=d99789933c"></script>
 <script>
 const $=(i)=>document.getElementById(i);
 const TEXT={title:['Title screen','While the camera is blurred, then low behind the cameras'],think1:['Questions 1 to 4','Low and patient'],think2:['Questions 5 to 7','Higher and faster'],think3:['Questions 8 to 10','The most intense'],clock:['A clock is running','Ask chat, phone a friend, hurry up'],lock:['Answer locked in','Quiet tension until the reveal'],win:['MIRRORNAIRE!!','The winning music'],
@@ -32,7 +32,7 @@ for(const n of Object.keys(TEXT)){const loop=Sounds.loops.includes(n),li=documen
   f.onchange=async()=>{const file=f.files[0];if(!file)return;try{await Sounds.use(n,file);name.textContent=file.name.slice(0,26);loop?music(n):Sounds.hit(n)}catch{name.textContent='That file cannot be played'}};
   li.append(b,d,l);$(loop?'music':'hits').append(li)}
 // A short show: a right answer, a lifeline, a checkpoint, then the win.
-const SHOW=[['Title screen',7,'title'],['The cameras clear, the music drops low',9,'title','cameras',{fade:2.5,level:.25}],['Prize board',4,'think1','board'],['Question 1',4,'think1','question'],['The answers',5,'think1','answers'],['Locked in',6,'lock','locked'],['Right!',4.5,null,'right'],['Question 7',6,'think2','question'],['Ask chat, the clock runs',7,'clock','exalted'],['Locked in',5,'lock','locked'],['Right, and a checkpoint!',6,null,'checkpoint'],['Question 10',9,'think3','question'],['Locked in',8,'lock','locked'],['MIRRORNAIRE!!',16,'win'],['And if it is wrong…',4,'lock','locked'],['Wrong answer',5,null,'wrong']];
+const SHOW=[['Title screen',7,'title'],['The cameras clear, the music drops low',9,'title','cameras',{fade:2.5,level:.25}],['Prize board',5,'think1','board'],['Full camera again, the music drops low',7,'think1',null,{fade:2.5,level:.25}],['Question 1',4,'think1','question'],['The answers',5,'think1','answers'],['Locked in',6,'lock','locked'],['Right!',4.5,null,'right'],['Question 7',6,'think2','question'],['Ask chat, the clock runs',7,'clock','exalted'],['Locked in',5,'lock','locked'],['Right, and a checkpoint!',6,null,'checkpoint'],['Question 10',9,'think3','question'],['Locked in',8,'lock','locked'],['MIRRORNAIRE!!',16,'win'],['And if it is wrong…',4,'lock','locked'],['Wrong answer',5,null,'wrong']];
 $('run').onclick=async()=>{const me=++run;$('run').textContent='Start again';for(const [t,sec,m,h,how] of SHOW){if(me!==run)return;say(t);music(m,how);if(h)Sounds.hit(h);await new Promise(r=>setTimeout(r,sec*1000))}if(me===run){say('');music(null)}};
 $('stop').onclick=()=>{run++;say('');Sounds.set(false);Sounds.set(true);show()};
 // The private files carry the key. Picking one here does the same as opening it.

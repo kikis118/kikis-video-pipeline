@@ -2,7 +2,7 @@
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 const fresh = () => ({
-  phase: 'idle', // idle > intro > camera > ladder > (picture) > question > options > locked > revealed > ended
+  phase: 'idle', // idle > intro > camera > ladder > talk (full camera again) > (picture) > question > options > locked > revealed > ended
   q: 0, selected: null, removed: [], used: { mirror: false, exalted: false, divine: false },
   vote: null, call: null, outcome: null, hidden: false, hurry: null, tags: [0, 0], quiet: false,
 });
@@ -48,7 +48,8 @@ class Game {
       case 'idle': return 'Start show';
       case 'intro': return 'Show the cameras';
       case 'camera': return 'Go to the board';
-      case 'ladder': return this.question.image ? 'Show the picture' : `Show question ${s.q + 1}`;
+      case 'ladder': return 'Back to full camera';
+      case 'talk': return this.question.image ? 'Show the picture' : `Show question ${s.q + 1}`;
       case 'picture': return 'Shrink it, show the question';
       case 'question': return 'Show the answers';
       case 'options': return s.selected === null ? null : `Lock in ${LETTERS[s.selected]}`;
@@ -140,11 +141,11 @@ class Game {
         if (!this.question.image || !['question', 'options', 'locked', 'revealed'].includes(s.phase)) return 'No picture to show now';
         s.big = !s.big; return null;
       case 'walk': // he stops before answering and keeps everything won so far
-        if (!['ladder', 'picture', 'question', 'options'].includes(s.phase) || s.q === 0) return 'Cannot walk away now';
+        if (!['ladder', 'talk', 'picture', 'question', 'options'].includes(s.phase) || s.q === 0) return 'Cannot walk away now';
         s.outcome = { kind: 'walked', rung: s.q }; s.phase = 'ended'; s.call = null; s.vote = null;
         return null;
       case 'tag': {
-        if (s.phase !== 'camera') return 'Show the cameras first';
+        if (!['camera', 'talk'].includes(s.phase)) return 'Show the cameras first';
         if (!NAMES[value]) return 'No such name';
         const tags = [...(s.tags ?? [0, 0])]; tags[value] = tags[value] > this.now() ? 0 : this.now() + TAG_SECONDS * 1000;
         s.tags = tags; return null;
@@ -162,7 +163,8 @@ class Game {
       case 'idle': this.state = { ...fresh(), phase: 'intro', quiet: Boolean(s.quiet) }; return null;
       case 'intro': s.phase = 'camera'; s.tags = [0, 0]; return null;
       case 'camera': s.phase = 'ladder'; s.tags = [0, 0]; return null;
-      case 'ladder': s.phase = this.question.image ? 'picture' : 'question'; return null;
+      case 'ladder': s.phase = 'talk'; s.tags = [0, 0]; return null;
+      case 'talk': s.phase = this.question.image ? 'picture' : 'question'; s.tags = [0, 0]; return null;
       case 'picture': s.phase = 'question'; return null;
       case 'question': s.phase = 'options'; return null;
       case 'options':

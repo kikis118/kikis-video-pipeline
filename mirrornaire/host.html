@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex"><script src="shim.js"></script>
 <style>
 :root{--bg:#121415;--card:#1d2022;--line:#383c3f;--ink:#f1eee7;--dim:#a8a59d;--gold:#dfab49;--red:#d0563f;--green:#68ad74}
-*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.4 Kanit,"Segoe UI",system-ui,sans-serif;padding:14px 14px 130px;max-width:640px;margin:auto}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.4 Kanit,"Segoe UI",system-ui,sans-serif;padding:14px 14px 200px;max-width:640px;margin:auto}
 button,input{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #login{display:grid;gap:12px;max-width:300px;margin:18vh auto}#login input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:24px}
@@ -16,7 +16,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
 .sel{background:var(--gold);color:#17120a;border-color:var(--gold)}.sel i,.sel.good::before{color:inherit!important}
 #dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom))}#dock>div{max-width:612px;margin:auto}
 #next{width:100%;min-height:68px;font-size:21px;font-weight:700;background:var(--gold);color:#17120a;border:0}
-#msg{min-height:22px;font-size:14px;color:var(--gold)}#hide{border-color:var(--red)}[hidden]{display:none!important}
+#msg{min-height:22px;font-size:14px;color:var(--gold)}#hide{width:100%;margin-bottom:8px}[hidden]{display:none!important}
 </style></head><body>
 <form id="login" hidden><p>Sign in with the Google account that may run the show.</p><input id="pin" type="hidden"><button>Sign in with Google</button><p id="lerr" role="alert"></p></form>
 <main id="panel" hidden>
@@ -28,10 +28,9 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
   <div class="g g2"><button data-c="stopTimer" id="stop">Stop timer</button><button data-c="fakeChat" id="fake">Test: fake votes</button></div>
   <button data-c="hurry" id="hurry" style="width:100%;margin-top:8px">Hurry up</button>
   <button data-c="picture" id="pic" style="width:100%;margin-top:8px" hidden></button>
-  <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="hide"></button><button data-c="reset">Start over</button></div>
-  <button id="quiet" style="width:100%;margin-top:8px"></button>
+  <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="quiet"></button><button data-c="reset">Start over</button></div>
 </main>
-<div id="dock" hidden><div><p id="msg" role="status"></p><button id="next"></button></div></div>
+<div id="dock" hidden><div><p id="msg" role="status"></p><button id="hide">Full camera</button><button id="next"></button></div></div>
 <script src="nav.js"></script>
 <script>
 const $=(i)=>document.getElementById(i);let s,es,offset=0,mt;
@@ -46,21 +45,22 @@ function open_(){$('login').hidden=true;$('panel').hidden=$('dock').hidden=false
   es.onerror=async()=>{mark('s-net',0,'reconnecting');if(es.readyState===2){try{const r=await post('/command',{type:'check'});if(r.status===401)return login()}catch{}setTimeout(open_,1500)}}}
 function render(n){s=n;offset=n.now-Date.now();const o=n.phase==='options';
   mark('s-show',n.status.shows>0,n.status.shows>0?(n.status.shows>1?`open in ${n.status.shows} places`:'connected'):'not open');mark('s-chat',n.status.chat==='connected',n.status.chat);
-  const names={idle:'Not started',intro:'Title screen is up',camera:'Only the cameras are showing',ladder:'Showing the board',picture:'Picture is fullscreen',question:'Question is on screen',options:'Waiting for his answer',locked:'Answer locked in',revealed:'Answer revealed',ended:'Result is on screen'};
-  $('where').textContent=`Question ${n.q+1} of ${n.total}. ${names[n.phase]}${n.hidden?' (hidden from stream)':''}`;
+  const names={idle:'Not started',intro:'Title screen is up',camera:'Only the cameras are showing',talk:'Full camera, question is next',ladder:'Showing the board',picture:'Picture is fullscreen',question:'Question is on screen',options:'Waiting for his answer',locked:'Answer locked in',revealed:'Answer revealed',ended:'Result is on screen'};
+  $('where').textContent=`Question ${n.q+1} of ${n.total}. ${names[n.phase]}${n.hidden?' (viewers see only the camera)':''}`;
   $('q').textContent=n.host.q;$('note').textContent=n.host.note;
   $('ans').replaceChildren(...n.host.options.map((t,i)=>{const b=document.createElement('button');b.className='ans'+(i===n.host.answer?' good':'')+(n.selected===i?' sel':'');b.disabled=!o||n.removed.includes(i);b.append('ABCD'[i]+'  '+t);
     if(n.vote){const p=document.createElement('i');p.textContent=n.vote.percent[i]+'%';b.append(p)}b.onclick=()=>cmd('select',i);return b}));
   document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;if(c in n.used)b.disabled=!o||n.used[c]||n.voteOpen});
-  $('opening').hidden=n.phase!=='camera';
+  $('opening').hidden=!['camera','talk'].includes(n.phase)||n.hidden;
   if($('tags').children.length!==n.tags.length)$('tags').replaceChildren(...n.tags.map((_,i)=>{const b=document.createElement('button');b.onclick=()=>cmd('tag',i);return b}));
-  $('undo').disabled=!n.canUndo;$('walk').disabled=!(n.q>0&&['ladder','picture','question','options'].includes(n.phase));$('fake').disabled=!n.voteOpen;
+  $('undo').disabled=!n.canUndo;$('walk').disabled=!(n.q>0&&['ladder','talk','picture','question','options'].includes(n.phase));$('fake').disabled=!n.voteOpen;
   $('pic').hidden=!n.host.image;$('pic').disabled=!['question','options','locked','revealed'].includes(n.phase);$('pic').textContent=n.big&&n.phase!=='picture'?'Shrink the picture':'Show picture fullscreen again';
-  $('hide').textContent=n.hidden?'Bring show back':'Hide show now';
+  $('hide').hidden=n.hidden;$('hide').disabled=['idle','camera','talk'].includes(n.phase);
   $('quiet').textContent=n.quiet?'Music is off. Turn it on':'Turn music off';$('quiet').classList.toggle('sel',n.quiet);
-  $('next').textContent=n.nextLabel??'Tap his answer above';$('next').disabled=!n.nextLabel||n.voteOpen;tick()}
+  const back={intro:'title screen',ladder:'board',picture:'picture',ended:'result'};if(n.hidden){$('next').textContent='Back to the '+(back[n.phase]??'question');$('next').disabled=false}else{$('next').textContent=n.nextLabel??'Tap his answer above';$('next').disabled=!n.nextLabel||n.voteOpen}tick()}
 function tick(){if(!s)return;const now=Date.now()+offset;[...$('tags').children].forEach((b,i)=>{const up=s.tags[i].until>now;b.textContent=(up?'Hide name: ':'Show name: ')+s.tags[i].name;b.classList.toggle('sel',up)});const c=s.call&&s.phase==='options'?s.call.endsAt-now:0,v=s.voteOpen?s.vote.closesAt-now:0,l=Math.max(c,v);const h=s.hurry?s.hurry.endsAt-now:0;$('hurry').disabled=s.phase!=='options'||(l>0&&h<=0);$('hurry').textContent=h<=0?'Hurry up (clock on screen only)':l>0?'Hurry up is on hold. Tap to remove it':`Remove hurry up (${Math.ceil(h/1000)}s)`;$('stop').disabled=l<=0;$('stop').textContent=l>0?`Stop timer (${Math.ceil(l/1000)}s)`:'Stop timer'}
 setInterval(tick,250);
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c==='reset'&&!confirm('Start the whole show over?'))return;if(b.dataset.c==='walk'&&!confirm('End the game? He walks away and keeps the prize he has won so far.'))return;cmd(b.dataset.c)});
-$('hide').onclick=()=>cmd('hide',!s.hidden);$('quiet').onclick=()=>cmd('quiet',!s.quiet);$('next').onclick=()=>cmd('next');open_();
+let backAt=0;$('hide').onclick=()=>cmd('hide',true);$('quiet').onclick=()=>cmd('quiet',!s.quiet);$('next').onclick=()=>{if(s.hidden){backAt=Date.now();return cmd('hide',false)}if(Date.now()-backAt>900)cmd('next')}; // a double tap on Back must not skip a step
+open_();
 </script></body></html>

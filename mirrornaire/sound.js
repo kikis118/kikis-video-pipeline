@@ -22,7 +22,7 @@ window.Sounds = (() => {
   const get = (name) => (made[name] ??= load(name));
   // --- playing ---
   let ctx; let master; let bed; let on = true; let now = null; let wish = null; let volume = 1; const MUSIC = 0.5;
-  const LEVEL = { win: 1.3, lock: 0.75 }; let last = null; let part = 1;
+  const LEVEL = { win: 1.3, lock: 0.75, think1: 0.5 }; let last = null; let part = 1;
   function start() { if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = volume; master.connect(ctx.destination); bed = ctx.createGain(); bed.connect(master); } if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return ctx; }
   function quiet(fade) { if (!now) return; const { src, gain } = now; now = null; const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + fade); src.stop(t + fade + 0.05); }
   // level: how loud, next to its usual volume. The same song at another level keeps playing and glides there.
