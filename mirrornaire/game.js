@@ -64,13 +64,19 @@ class Game {
   timerLeft() { const s = this.state; return Math.max(0, (s.call?.endsAt ?? 0) - this.now(), (s.vote?.closesAt ?? 0) - this.now()); }
   command(type, value, rev) {
     const { hurry } = this.state; const left = this.timerLeft();
+    const held = this.calling() ? this.state.call.hold ?? 0 : 0; // how much of it was left when the phone lifeline began
     const error = this.run(type, value, rev);
     if (!error && type !== 'hurry') {
-      const s = this.state;
-      s.hurry = hurry && s.phase === 'options' ? { endsAt: hurry.endsAt > this.now() ? hurry.endsAt + this.timerLeft() - left : hurry.endsAt } : null;
+      const s = this.state; const running = hurry && hurry.endsAt > this.now();
+      const rest = held || (running ? hurry.endsAt - left - this.now() : 0);
+      if (this.calling()) { s.call = { endsAt: 0, hold: rest }; s.hurry = null; }
+      else if (s.phase !== 'options') s.hurry = null;
+      else s.hurry = rest ? { endsAt: this.now() + rest + this.timerLeft() } : hurry && { endsAt: hurry.endsAt };
     }
     return error;
   }
+  // The phone lifeline is used, but nobody has picked up yet: no clock until the producer starts it.
+  calling() { const { call } = this.state; return Boolean(call && !call.endsAt); }
 
   // Returns an error message, or null when it worked.
   run(type, value, rev) {
@@ -125,7 +131,11 @@ class Game {
       case 'divine':
         if (!inOptions || s.used.divine) return 'Divine Orb is not available';
         if (this.voteOpen()) return 'Wait for the chat vote to finish';
-        s.used.divine = true; s.call = { endsAt: this.now() + this.config.callSeconds * 1000 };
+        s.used.divine = true; s.call = { endsAt: 0 };
+        return null;
+      case 'startCall':
+        if (!inOptions || !this.calling()) return 'No call is waiting';
+        s.call = { endsAt: this.now() + this.config.callSeconds * 1000 };
         return null;
       case 'stopTimer':
         if (s.call) { s.call = null; return null; }
@@ -134,6 +144,7 @@ class Game {
       case 'hurry':
         if (s.hurry && this.now() < s.hurry.endsAt) { s.hurry = null; return null; }
         if (!inOptions) return 'Show the answers first';
+        if (this.calling()) return 'Start the call timer or skip the call first';
         if (this.timerLeft()) return 'Wait for the lifeline to finish';
         s.hurry = { endsAt: this.now() + this.config.hurrySeconds * 1000 };
         return null;
@@ -145,7 +156,7 @@ class Game {
         s.outcome = { kind: 'walked', rung: s.q }; s.phase = 'ended'; s.call = null; s.vote = null;
         return null;
       case 'tag': {
-        if (!['camera', 'talk'].includes(s.phase)) return 'Show the cameras first';
+        if (s.phase !== 'camera') return 'Show the cameras first';
         if (!NAMES[value]) return 'No such name';
         const tags = [...(s.tags ?? [0, 0])]; tags[value] = tags[value] > this.now() ? 0 : this.now() + TAG_SECONDS * 1000;
         s.tags = tags; return null;
@@ -170,6 +181,7 @@ class Game {
       case 'options':
         if (s.selected === null) return 'Pick his answer first';
         if (this.voteOpen()) return 'Wait for the chat vote to finish';
+        if (this.calling()) return 'Start the call timer or skip the call first';
         s.phase = 'locked'; s.call = null; return null;
       case 'locked': s.phase = 'revealed'; return null;
       case 'revealed': {
@@ -220,7 +232,7 @@ class Game {
   }
   hostView() {
     const s = this.state;
-    return { ...this.publicView(), nextLabel: this.nextLabel(), canUndo: this.history.length > 0, voteOpen: this.voteOpen(),
+    return { ...this.publicView(), nextLabel: this.nextLabel(), canUndo: this.history.length > 0, voteOpen: this.voteOpen(), calling: s.phase === 'options' && this.calling(), callSeconds: this.config.callSeconds,
       host: { q: this.question.q, options: this.question.options, answer: this.question.answer, note: this.question.note ?? '', image: this.question.image ?? '' }, total: this.questions.length };
   }
   // New content from the editor. Only before the show starts.

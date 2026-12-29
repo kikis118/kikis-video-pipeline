@@ -274,6 +274,13 @@ html,body{width:100%;height:100%;background:transparent}
 @keyframes cbit{0%{opacity:0;transform:none}2%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s))}}
 #cast .cword{left:0;top:505px;width:1920px;text-align:center;color:#fffaf0;text-shadow:0 4px 22px #000,0 0 4px #000;animation:cword 2.2s .68s both}
 #cast .cword b{display:block;font-size:104px;line-height:1.05;font-weight:600;text-transform:uppercase;letter-spacing:.02em}#cast .cword span{font-size:42px;font-weight:600;color:var(--c)}
+/* Waiting for the phone call: the same orb settles and stays. The dark eases off so the cameras stay visible. */
+#cast.leave{display:block;opacity:0;transition:opacity .6s}
+#cast.hold .cdim{animation:hdim 4s both}@keyframes hdim{0%{opacity:0}18%,55%{opacity:1}100%{opacity:.6}}
+#cast.hold .corb{animation:horb 1.5s both cubic-bezier(.3,.7,.3,1),hfloat 5s 1.5s infinite ease-in-out}@keyframes horb{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}100%{transform:none}}@keyframes hfloat{50%{transform:translateY(-12px)}}
+#cast.hold .cglow{animation:hglow 5s .5s infinite both ease-in-out}@keyframes hglow{0%,100%{opacity:.16;transform:scale(.72)}50%{opacity:.34;transform:scale(.86)}}
+#cast.hold .crays{animation:hrays 90s .6s infinite linear,hin 2s .6s both}@keyframes hrays{to{rotate:360deg}}@keyframes hin{0%{opacity:0}100%{opacity:.16}}
+#cast.hold .cword{animation:hword 1s .7s both}@keyframes hword{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
 @keyframes cword{0%{opacity:0;transform:translateY(22px)}22%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
 #orbs>div{position:relative}#orbs .used:not(.going)::after{content:'USED';position:absolute;left:50%;top:26px;width:122px;margin-left:-61px;font-size:33px;line-height:44px;font-weight:600;letter-spacing:.06em;color:#fffaf0;background:#a8321f;border:3px solid #fffaf0;rotate:-9deg;animation:stamp .7s cubic-bezier(.2,.7,.2,1) both}
 @keyframes stamp{0%{opacity:0;transform:scale(1.25)}100%{transform:none}}
@@ -332,7 +339,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="picbg"></div><div id="pic"><img alt=""></div>
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
-<script src="sound.js?v=6e7d65b6b2"></script>
+<script src="sound.js?v=5a1a94b155"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -372,11 +379,13 @@ const NS='http://www.w3.org/2000/svg';
 function edge(x,y,w,h,c,r){const m=h/2,v=document.createElementNS(NS,'svg');v.setAttribute('class','fr');v.setAttribute('width',w);v.setAttribute('height',h);v.style.cssText=`left:${x}px;top:${y}px`;
   v.innerHTML=`<path d="M${c} 0H${w-c}L${w} ${m}L${w-c} ${h}H${c}L0 ${m}Z" fill="none" stroke="url(#au)" stroke-width="${r?6:2.5}" opacity="${r?1:.7}"/>`;$('qa').append(v)}
 edge(130,0,1660,140,52,15);for(const [x,y] of [[130,161],[990,161],[130,265],[990,265]]){}
+// Phone a friend is used, but the call is not live yet.
+const calling=(n)=>Boolean(n&&n.phase==='options'&&n.call&&!n.call.endsAt);
 // Which music belongs to what is on screen. Asking again for what already plays does nothing.
 function score(now){
-  if(s.quiet)return Sounds.music(null);const low=s.hidden||s.phase==='camera'||s.phase==='talk'; // only the cameras: people are talking
+  if(s.quiet)return Sounds.music(null);const low=s.hidden||s.phase==='camera'||s.phase==='talk'||calling(s); // only the cameras: people are talking
   const level='think'+(s.q<4?1:s.q<7?2:3),running=(s.call&&now<s.call.endsAt)||(s.vote&&now<s.vote.closesAt)||(s.hurry&&now<s.hurry.endsAt);
-  Sounds.music({intro:s.introVideo?null:'title',camera:'title',ladder:level,talk:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:low?2.5:s.phase==='revealed'?.15:.8,level:!low?1:s.phase!=='camera'&&s.phase!=='intro'&&s.q<4?.35:.25});
+  Sounds.music({intro:s.introVideo?null:'title',camera:'title',ladder:level,talk:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:low?2.5:s.phase==='revealed'?.15:.8,level:!low?1:['intro','camera','ended'].includes(s.phase)?.25:.5});
 }
 document.querySelectorAll('#orbs>div').forEach((e,i)=>e.style.setProperty('--i',i));
 for(let i=0;i<44;i++)el('i',$('shards')).style.cssText=`left:${Math.random()*100}%;--t:${2.6+Math.random()*2.4}s;--dl:${.4+Math.random()*2}s;--spin:${Math.random()*1400-700}deg;--col:${['#ffd58a','#f79a35','#cfe9ec','#fff6de'][i%4]}`;
@@ -418,7 +427,8 @@ function render(n){
     const li=el('li',$('lad'));el('b',li,'Question '+(i+1));li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
   // Only when it happens in front of us, not after a reload or an undo.
   const spent=p&&p.rev!==n.rev&&!n.hidden&&n.phase==='options'?Object.keys(n.used).find(k=>n.used[k]&&!p.used[k]):null;
-  if(spent)cast(spent);else if(n.hidden||n.phase!=='options'||Object.keys(n.used).some(k=>p?.used[k]&&!n.used[k]))endCast();
+  const wait=calling(n)&&!n.hidden,up=$('cast').classList;
+  if(spent)cast(spent,spent==='divine'&&wait);else if(wait){if(!up.contains('go'))cast('divine',true)}else if(up.contains('hold')&&!n.hidden&&n.phase==='options'&&n.used.divine)leaveCast();else if(n.hidden||n.phase!=='options'||Object.keys(n.used).some(k=>p?.used[k]&&!n.used[k]))endCast();
   document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('used',n.used[e.dataset.l]));
   if(n.question){$('question').lastElementChild.textContent=n.question}
   picture(n);
@@ -435,7 +445,9 @@ function render(n){
 // The moment a lifeline is spent. About three seconds, and the clock beside it keeps running.
 let castEnd=0;
 function endCast(){clearTimeout(castEnd);$('cast').className='';$('cast').replaceChildren();st.classList.remove('mcast');document.querySelectorAll('.going').forEach(e=>e.classList.remove('going'))}
-function cast(k){
+// The call is live: the orb makes way for the clock.
+function leaveCast(){$('cast').classList.remove('go');$('cast').classList.add('leave');castEnd=setTimeout(endCast,700)}
+function cast(k,hold){
   endCast();const c=$('cast'),slot=document.querySelector('[data-l='+k+']'),ic=slot.querySelector('.ic'),pic='url("'+slot.querySelector('img').src+'")';
   let x=ic.offsetWidth/2,y=ic.offsetHeight/2;for(let e=ic;e&&e!==st;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}
   c.style.setProperty('--fx',x-960+'px');c.style.setProperty('--fy',y-330+'px');c.style.setProperty('--c',{mirror:'#9fe6ee',exalted:'#ffc04d',divine:'#ffe9a8'}[k]);
@@ -446,8 +458,8 @@ function cast(k){
     for(const [n,v] of [['--x',(k==='mirror'?Math.cos(a)*far:far)+'px'],['--y',(k==='mirror'?Math.sin(a)*far+180:0)+'px'],['--r',k==='mirror'?(Math.random()-.5)*110+'deg':'0deg'],['--s',k==='mirror'?1.15:1],['--t',1.5+Math.random()*.8+'s']])b.style.setProperty(n,v);
     if(k!=='mirror')b.style.rotate=a+'rad'}
   const orb=el('div',c);orb.className='corb';orb.style.backgroundImage=pic;
-  const w=el('div',c);w.className='cword';el('b',w,LIFE[k]);el('span',w,'Lifeline used');
-  slot.classList.add('going');if(k==='mirror')st.classList.add('mcast');c.className=k+' go';void c.offsetWidth;castEnd=setTimeout(endCast,2950);
+  const w=el('div',c);w.className='cword';el('b',w,LIFE[k]);el('span',w,hold?'Finding someone to call':'Lifeline used');
+  slot.classList.add('going');if(k==='mirror')st.classList.add('mcast');c.className=k+' go'+(hold?' hold':'');void c.offsetWidth;if(!hold)castEnd=setTimeout(()=>{endCast();if(calling(s)&&!s.hidden)cast('divine',true)},2950);
 }
 const LIFE={mirror:'50/50',exalted:'Ask chat',divine:'Phone a friend'};
 function recap(n){

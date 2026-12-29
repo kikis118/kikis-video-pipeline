@@ -6,8 +6,8 @@ window.Sounds = (() => {
   const HITS = ['cameras', 'board', 'question', 'answers', 'mirror', 'exalted', 'divine', 'locked', 'right', 'checkpoint', 'wrong', 'walk', 'tick'];
   const HOME = new URL('sounds/', document.currentScript.src).href; const VERSION = new URL(document.currentScript.src).search;
   // Seconds, or 0 for a hit. The songs play to their end, fade out slowly and start again softly. What is not listed here is always our own.
-  const LICENSED = { title: 176.8, think1: 155.8, think2: 160.8, think3: 64.8, clock: 16, win: 27.842, cameras: 0, right: 0, walk: 0, mirror: 0, exalted: 0 };
-  const KEY = { title: 3, think1: 0, think2: 4, think3: 3, win: 2 }; // our hits are in D: how many semitones up each licensed track sits
+  const LICENSED = { title: 176.8, think1: 128.8, think2: 160.8, think3: 64.8, clock: 16, win: 27.842, cameras: 0, right: 0, walk: 0, mirror: 0, exalted: 0 };
+  const KEY = { title: 3, think1: 2, think2: 4, think3: 3, win: 2 }; // our hits are in D: how many semitones up each licensed track sits
   let key = null; try { const given = new URLSearchParams(location.hash.slice(1)).get('key'); if (given) { key = given; history.replaceState(null, '', location.pathname + location.search); localStorage.setItem('mirrornaire-key', given); } key = given || localStorage.getItem('mirrornaire-key'); } catch { /* no storage: this visit only */ }
   const opened = key && window.crypto?.subtle ? (async () => crypto.subtle.importKey('raw', Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']))().catch(() => null) : null;
   const length = {};
@@ -22,7 +22,8 @@ window.Sounds = (() => {
   const get = (name) => (made[name] ??= load(name));
   // --- playing ---
   let ctx; let master; let bed; let on = true; let now = null; let wish = null; let volume = 1; const MUSIC = 0.5;
-  const LEVEL = { win: 1.3, lock: 0.75, think1: 0.7 }; let last = null; let part = 1;
+  // The title song is 1; the question music sits below it.
+  const LEVEL = { win: 1.3, lock: 0.55, think1: 0.45, think2: 0.55, think3: 0.6, clock: 0.6 }; let last = null; let part = 1;
   function start() { if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = volume; master.connect(ctx.destination); bed = ctx.createGain(); bed.connect(master); } if (ctx.state === 'suspended') ctx.resume().catch(() => {}); return ctx; }
   function quiet(fade) { if (!now) return; const { src, gain } = now; now = null; const t = ctx.currentTime; gain.gain.cancelScheduledValues(t); gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + fade); src.stop(t + fade + 0.05); }
   // level: how loud, next to its usual volume. The same song at another level keeps playing and glides there.
