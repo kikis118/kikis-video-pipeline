@@ -8,12 +8,22 @@ main{max-width:calc((100vh - 170px)*16/9);min-width:min(100%,480px);margin:auto}
 div{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}h1{font-size:20px}p{color:#b8aa97;margin-top:12px}
 #volume{margin-left:auto;display:flex;align-items:center;gap:8px}#vol{accent-color:#eda143;width:150px}
 button{font:inherit;color:inherit;background:#1f1a16;border:1px solid #463a2e;border-radius:6px;min-height:40px;padding:6px 14px;cursor:pointer}button:focus-visible{outline:3px solid #eda143;outline-offset:2px}
+#music{margin:0 0 12px;padding:10px 14px;border-radius:6px;border:1px solid #463a2e;color:#f4ecdf;font-weight:500}#music.ok{background:#17351f;border-color:#68ad74}#music.bad{background:#7a1d12;border-color:#ff8d78;font-size:19px;font-weight:600}#music label{display:inline-block;margin-left:10px;padding:6px 12px;background:#fff;color:#1c0d03;border-radius:6px;cursor:pointer}#music input{position:absolute;opacity:0;width:1px}#music label:focus-within{outline:3px solid #eda143}[hidden]{display:none!important}
 </style></head><body>
 <main><div><h1>What chat and Ghazzy see</h1><label id="volume">Volume <input id="vol" type="range" min="0" max="100"></label><button id="snd" aria-pressed="false">Turn sound on here</button></div>
+<p id="music" role="status"><span>Checking the music…</span><label hidden>Unlock: choose “Mirrornaire gaming rig” or the OBS setup file<input type="file"></label></p>
+<script>
+// The key opens the real songs. It is kept in this browser and taken out of the address.
+const keep=k=>{try{localStorage.setItem('mirrornaire-key',k);return true}catch{return false}};{const k=new URLSearchParams(location.hash.slice(1)).get('key');if(k){keep(k);history.replaceState(null,'',location.pathname+location.search)}}
+</script>
 <iframe id="pv" title="The show, live" src="show.html?preview"></iframe>
 <p>Live copy of the show. The background stands in for the camera. Nothing you press here changes the show. With the sound on, this PC plays the music: if OBS records this PC, viewers hear it.</p></main>
 <script src="nav.js"></script>
 <script>
+const music=document.getElementById('music'),[mt,ml]=music.children,pv=document.getElementById('pv');
+ml.querySelector('input').onchange=async e=>{const m=(await e.target.files[0]?.text())?.match(/#key=([\w-]{43})/);if(!m){mt.textContent='That file has no key in it.';return}keep(m[1]);location.reload()};
+async function check(){const S=pv.contentWindow.Sounds;if(!S)return;await S.prepare();const ok=S.licensed===S.total;music.className=ok?'ok':'bad';mt.textContent=ok?`Real music ready: all ${S.total} Epidemic Sound tracks are loaded in this browser.`:S.licensed?`Only ${S.licensed} of ${S.total} Epidemic Sound tracks loaded. Reload this page.`:'PLACEHOLDER MUSIC. This browser is not unlocked yet.';ml.hidden=S.licensed>0}
+pv.addEventListener('load',check);if(pv.contentDocument?.readyState==='complete')check();
 let on=false;const b=document.getElementById('snd');const vol=document.getElementById('vol'),level=()=>document.getElementById('pv').contentWindow.Sounds.volume((vol.value/100)**2);try{vol.value=localStorage.getItem('mirrornaire-volume')??60}catch{vol.value=60}vol.oninput=()=>{level();try{localStorage.setItem('mirrornaire-volume',vol.value)}catch{}};
 b.onclick=()=>{on=!on;level();document.getElementById('pv').contentWindow.setSound(on);b.setAttribute('aria-pressed',on);b.textContent=on?'Turn sound off here':'Turn sound on here'};
 </script></body></html>

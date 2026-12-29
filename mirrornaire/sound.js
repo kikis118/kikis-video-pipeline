@@ -6,8 +6,8 @@ window.Sounds = (() => {
   const HITS = ['cameras', 'board', 'question', 'answers', 'mirror', 'exalted', 'divine', 'locked', 'right', 'checkpoint', 'wrong', 'walk', 'tick'];
   const HOME = new URL('sounds/', document.currentScript.src).href; const VERSION = new URL(document.currentScript.src).search;
   // Seconds, or 0 for a hit. The songs play to their end, fade out slowly and start again softly. What is not listed here is always our own.
-  const LICENSED = { title: 176.8, think1: 128.8, think2: 160.8, think3: 64.8, clock: 16, win: 27.842, cameras: 0, right: 0, walk: 0, mirror: 0, exalted: 0 };
-  const KEY = { title: 3, think1: 2, think2: 4, think3: 3, win: 2 }; // our hits are in D: how many semitones up each licensed track sits
+  const LICENSED = { title: 176.8, think1: 169.8, think2: 160.8, think3: 64.8, clock: 16, win: 27.842, cameras: 0, right: 0, walk: 0, mirror: 0, exalted: 0 };
+  const KEY = { title: 3, think1: 4, think2: 4, think3: 3, win: 2 }; // our hits are in D: how many semitones up each licensed track sits
   let key = null; try { const given = new URLSearchParams(location.hash.slice(1)).get('key'); if (given) { key = given; history.replaceState(null, '', location.pathname + location.search); localStorage.setItem('mirrornaire-key', given); } key = given || localStorage.getItem('mirrornaire-key'); } catch { /* no storage: this visit only */ }
   const opened = key && window.crypto?.subtle ? (async () => crypto.subtle.importKey('raw', Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']))().catch(() => null) : null;
   const length = {};
@@ -43,7 +43,7 @@ window.Sounds = (() => {
       if (name !== 'tick') { const t = ctx.currentTime; bed.gain.cancelScheduledValues(t); bed.gain.setValueAtTime(bed.gain.value, t); bed.gain.linearRampToValueAtTime(0.7, t + 0.15); bed.gain.setValueAtTime(0.7, t + Math.min(1.4, buffer.duration * 0.5)); bed.gain.linearRampToValueAtTime(1, t + Math.min(2.6, buffer.duration)); } });
   }
   return {
-    get licensed() { return Object.keys(length).length; }, names: [...LOOPS, ...HITS], loops: LOOPS, music, hit, get,
+    get licensed() { return Object.keys(length).length; }, total: Object.keys(LICENSED).length, names: [...LOOPS, ...HITS], loops: LOOPS, music, hit, get,
     prepare: () => Promise.all([...HITS, ...LOOPS].map(get)),
     set(value) { on = value; if (!on) { wish = null; if (ctx) { quiet(0.2); } } else start(); },
     volume(v) { volume = v; if (master) master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
