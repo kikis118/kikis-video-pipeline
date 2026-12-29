@@ -216,14 +216,16 @@ html,body{width:100%;height:100%;background:transparent}
 #burst{background:rgba(5,14,17,.14)}#burst #cracks .pane{stroke:none;fill:#061216;animation:none;opacity:var(--o)}
 .preview .burst #cam{filter:blur(16px)}
 #emblem{position:absolute;left:510px;top:90px;width:900px;height:900px}#emblem svg{width:900px;height:900px}
-#emblem .sheen{position:absolute;inset:26px;border-radius:50%;opacity:.5;background:radial-gradient(circle,rgba(8,22,28,.55) 30%,transparent 72%),conic-gradient(from 20deg,#10323c,#2f6675 9%,#143a45 16%,#0d2a33 34%,#3b7585 42%,#12343f 50%,#0d2a33 68%,#2b6070 77%,#10323c 88%,#10323c)}
+#emblem .sheen{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,rgba(8,22,28,.55) 30%,transparent 72%),conic-gradient(from 20deg,#10323c,#2f6675 9%,#143a45 16%,#0d2a33 34%,#3b7585 42%,#12343f 50%,#0d2a33 68%,#2b6070 77%,#10323c 88%,#10323c)}
 #ktext,#ktext2{fill:#fff;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .burst #emblem{animation:zoomin .9s .1s cubic-bezier(.2,.9,.2,1) backwards}.burst .sheen{animation:turn 70s linear infinite}.burst .ticks{animation:turn 110s linear infinite reverse}
 .burst #plate{animation:unfold .6s .45s cubic-bezier(.2,.8,.2,1) backwards,textin .3s .45s backwards}
 @keyframes turn{to{transform:rotate(360deg)}}
-/* a dark feathered layer over the strands: far cheaper than masking something that moves */
-#burst #cracks{z-index:-1}#burst::before{content:"";position:absolute;inset:0;background:radial-gradient(circle 620px at 50% 50%,rgba(6,16,20,.2) 66%,rgba(6,16,20,0) 100%)}
-#cracks path{stroke:#a9d3da}
+/* Solid behind the emblem, black fading out from it, and a vignette. The camera only shows in between, through the cracks. */
+#burst #cracks{z-index:-1}#burst::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle 800px at 50% 50%,#03090b 51%,rgba(3,9,11,.86) 56%,rgba(3,9,11,.5) 70%,rgba(3,9,11,.16) 86%,rgba(3,9,11,0) 100%),
+  radial-gradient(ellipse 62% 66% at 50% 50%,rgba(2,6,8,0) 62%,rgba(2,6,8,.42) 84%,rgba(2,6,8,.86) 112%,rgba(2,6,8,.95) 130%)}
+#cracks path{stroke:#c9eaf0}
 /* The strands themselves stay still; only the light on them moves, on a small canvas. Redrawing the whole screen every frame made the intro stutter. */
 #light{position:absolute;inset:0;width:1920px;height:1080px;z-index:-1}
 #burst::after{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(ellipse 34% 26% at 34% 60%,rgba(110,175,205,.13),transparent),radial-gradient(ellipse 30% 30% at 68% 36%,rgba(150,190,215,.11),transparent)}
@@ -317,7 +319,7 @@ const boxes=[[130,161],[990,161],[130,265],[990,265]].map(([x,y],i)=>{const d=el
 // Broken mirror: strands, the pieces between them, and light that runs along the strands.
 {const strands=[];for(let i=0;i<22;i++){const a=i/22*6.28+Math.random()*.16;let x=960,y=540;const pts=[[x,y]];for(let k=0;k<7;k++){const l=130+Math.random()*90,b=a+(Math.random()-.5)*.55;x+=Math.cos(b)*l;y+=Math.sin(b)*l;pts.push([x|0,y|0])}strands.push(pts)}
 const line=p=>'M'+p.map(q=>q.join(' ')).join('L');
-$('cracks').innerHTML='<g>'+strands.map((p,i)=>{const far=q=>{const [x,y]=q[7];return[...q,[960+(x-960)*2|0,540+(y-540)*2|0]]};return`<path class="pane" style="--o:${[.04,.4,.16,.5,.06,.3,.2][i%7]}" d="${line([...far(p),...far(strands[(i+1)%22]).reverse()])}Z"/>`}).join('')+strands.map(p=>`<path pathLength="1" style="stroke-width:${(1.1+Math.random()*1.5).toFixed(1)};opacity:${(.4+Math.random()*.35).toFixed(2)}" d="${line(p)}"/>`).join('')
+$('cracks').innerHTML='<g>'+strands.map((p,i)=>{const far=q=>{const [x,y]=q[7];return[...q,[960+(x-960)*2|0,540+(y-540)*2|0]]};return`<path class="pane" style="--o:${[0,.36,.1,.46,.03,.26,.14][i%7]}" d="${line([...far(p),...far(strands[(i+1)%22]).reverse()])}Z"/>`}).join('')+strands.map(p=>`<path pathLength="1" style="stroke-width:${(1.1+Math.random()*1.5).toFixed(1)};opacity:${(.72+Math.random()*.28).toFixed(2)}" d="${line(p)}"/>`).join('')
 +'</g>';
   const g=$('light').getContext('2d');g.scale(.5,.5);g.lineCap='round';
   const facets=strands.flatMap((p,i)=>{if(i%3)return [];const q=[...p,...[...strands[(i+1)%22]].reverse()],xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),f=g.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys));f.addColorStop(0,'rgba(223,246,255,0)');f.addColorStop(.5,'rgba(223,246,255,1)');f.addColorStop(1,'rgba(143,198,230,0)');return [{path:new Path2D(line(q)+'Z'),f,t:8+Math.random()*5,dl:.8+Math.random()*6}]});
