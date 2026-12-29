@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" data-role="watch"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>On stream</title>
+<meta name="robots" content="noindex"><script src="shim.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}body{background:#15120f;color:#f4ecdf;font:16px/1.4 "Segoe UI",system-ui,sans-serif;padding:16px 22px}
+main{max-width:calc((100vh - 170px)*16/9);min-width:min(100%,480px);margin:auto}iframe{display:block;width:100%;aspect-ratio:16/9;border:1px solid #463a2e;background:#000}
+div{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px}h1{font-size:20px}p{color:#b8aa97;margin-top:12px}
+button{font:inherit;color:inherit;margin-left:auto;background:#1f1a16;border:1px solid #463a2e;border-radius:6px;min-height:40px;padding:6px 14px;cursor:pointer}button:focus-visible{outline:3px solid #eda143;outline-offset:2px}
+</style></head><body>
+<main><div><h1>What chat and Ghazzy see</h1><button id="snd" aria-pressed="false">Turn sound on here</button></div>
+<iframe id="pv" title="The show, live" src="show.html?preview"></iframe>
+<p>Live copy of the show. The background stands in for the camera. Nothing you do here reaches the stream.</p></main>
+<script src="nav.js"></script>
+<script>
+let on=false;const b=document.getElementById('snd');b.onclick=()=>{on=!on;document.getElementById('pv').contentWindow.setSound(on);b.setAttribute('aria-pressed',on);b.textContent=on?'Turn sound off here':'Turn sound on here'};
+</script></body></html>

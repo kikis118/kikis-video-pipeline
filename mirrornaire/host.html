@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-role="host"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Host panel</title>
+<meta name="robots" content="noindex"><script src="shim.js"></script>
+<style>
+:root{--bg:#121415;--card:#1d2022;--line:#383c3f;--ink:#f1eee7;--dim:#a8a59d;--gold:#dfab49;--red:#d0563f;--green:#68ad74}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.4 "Segoe UI",system-ui,sans-serif;padding:14px 14px 130px;max-width:640px;margin:auto}
+button,input{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#login{display:grid;gap:12px;max-width:300px;margin:18vh auto}#login input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:24px}
+#status{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--dim)}#status b{color:var(--red);font-weight:600}#status b.ok{color:var(--green)}
+#where{margin-top:16px;color:var(--dim)}h1{font-size:22px;line-height:1.25;margin:2px 0 6px}#note{color:var(--dim);font-size:15px}
+.g{display:grid;gap:8px;margin-top:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-top:6px}
+.ans{display:flex;gap:10px;align-items:center;text-align:left}.ans i{font-style:normal;margin-left:auto;color:var(--dim);white-space:nowrap}.ans.good{border-color:var(--green)}.ans.good::before{content:"✓";color:var(--green);font-weight:700}
+.sel{background:var(--gold);color:#17120a;border-color:var(--gold)}.sel i,.sel.good::before{color:inherit!important}
+#dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom))}#dock>div{max-width:612px;margin:auto}
+#next{width:100%;min-height:68px;font-size:21px;font-weight:700;background:var(--gold);color:#17120a;border:0}
+#msg{min-height:22px;font-size:14px;color:var(--gold)}#hide{border-color:var(--red)}[hidden]{display:none!important}
+</style></head><body>
+<form id="login" hidden><p>Sign in with the Google account that may run the show.</p><input id="pin" type="hidden"><button>Sign in with Google</button><p id="lerr" role="alert"></p></form>
+<main id="panel" hidden>
+  <div id="status"><span>Panel <b id="s-net"></b></span><span hidden><b id="s-show"></b></span><span>Twitch chat <b id="s-chat"></b></span></div>
+  <p id="where"></p><h1 id="q"></h1><p id="note"></p>
+  <div class="g" id="ans"></div>
+  <h2>Lifelines</h2><div class="g g3"><button data-c="mirror">Mirror<br><small>50/50</small></button><button data-c="exalted">Exalted<br><small>Ask chat</small></button><button data-c="divine">Divine<br><small>Phone a friend</small></button></div>
+  <div class="g g2"><button data-c="stopTimer" id="stop">Stop timer</button><button data-c="fakeChat" id="fake">Test: fake votes</button></div>
+  <button data-c="hurry" id="hurry" style="width:100%;margin-top:8px">Hurry up</button>
+  <button data-c="picture" id="pic" style="width:100%;margin-top:8px" hidden></button>
+  <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="hide"></button><button data-c="reset">Start over</button></div>
+</main>
+<div id="dock" hidden><div><p id="msg" role="status"></p><button id="next"></button></div></div>
+<script src="nav.js"></script>
+<script>
+const $=(i)=>document.getElementById(i);let s,es,offset=0,mt;
+const say=(t)=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+async function cmd(type,value){try{const r=await post('/command',{type,value,rev:s.rev});if(r.status===401)return login();if(!r.ok)say((await r.json()).error)}catch{say('No connection. Nothing was changed.')}}
+function login(){es?.close();$('panel').hidden=$('dock').hidden=true;$('login').hidden=false;$('pin').focus()}
+$('login').onsubmit=async(e)=>{e.preventDefault();try{const r=await post('/login',{pin:$('pin').value.trim()});if(!r.ok){$('lerr').textContent=(await r.json()).error;return}$('pin').value='';$('lerr').textContent='';open_()}catch{$('lerr').textContent='No connection'}};
+const mark=(id,ok,t)=>{$(id).textContent=t;$(id).className=ok?'ok':''};
+function open_(){$('login').hidden=true;$('panel').hidden=$('dock').hidden=false;es?.close();es=new EventSource('/events?role=host');
+  es.onmessage=(e)=>render(JSON.parse(e.data));es.onopen=()=>mark('s-net',1,'connected');
+  es.onerror=async()=>{mark('s-net',0,'reconnecting');if(es.readyState===2){try{const r=await post('/command',{type:'check'});if(r.status===401)return login()}catch{}setTimeout(open_,1500)}}}
+function render(n){s=n;offset=n.now-Date.now();const o=n.phase==='options';
+  mark('s-show',n.status.shows>0,n.status.shows>0?(n.status.shows>1?`open in ${n.status.shows} places`:'connected'):'not open');mark('s-chat',n.status.chat==='connected',n.status.chat);
+  const names={idle:'Not started',intro:'Intro is playing',ladder:'Showing the board',picture:'Picture is fullscreen',question:'Question is on screen',options:'Waiting for his answer',locked:'Answer locked in',revealed:'Answer revealed',ended:'Result is on screen'};
+  $('where').textContent=`Question ${n.q+1} of ${n.total}. ${names[n.phase]}${n.hidden?' (hidden from stream)':''}`;
+  $('q').textContent=n.host.q;$('note').textContent=n.host.note;
+  $('ans').replaceChildren(...n.host.options.map((t,i)=>{const b=document.createElement('button');b.className='ans'+(i===n.host.answer?' good':'')+(n.selected===i?' sel':'');b.disabled=!o||n.removed.includes(i);b.append('ABCD'[i]+'  '+t);
+    if(n.vote){const p=document.createElement('i');p.textContent=n.vote.percent[i]+'%';b.append(p)}b.onclick=()=>cmd('select',i);return b}));
+  document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;if(c in n.used)b.disabled=!o||n.used[c]||n.voteOpen});
+  $('undo').disabled=!n.canUndo;$('walk').disabled=!(n.q>0&&['ladder','picture','question','options'].includes(n.phase));$('fake').disabled=!n.voteOpen;
+  $('pic').hidden=!n.host.image;$('pic').disabled=!['question','options','locked','revealed'].includes(n.phase);$('pic').textContent=n.big&&n.phase!=='picture'?'Shrink the picture':'Show picture fullscreen again';
+  $('hide').textContent=n.hidden?'Bring show back':'Hide show now';
+  $('next').textContent=n.nextLabel??'Tap his answer above';$('next').disabled=!n.nextLabel||n.voteOpen;tick()}
+function tick(){if(!s)return;const now=Date.now()+offset,c=s.call&&s.phase==='options'?s.call.endsAt-now:0,v=s.voteOpen?s.vote.closesAt-now:0,l=Math.max(c,v);const h=s.hurry?s.hurry.endsAt-now:0;$('hurry').disabled=s.phase!=='options'||(l>0&&h<=0);$('hurry').textContent=h<=0?'Hurry up (clock on screen only)':l>0?'Hurry up is on hold. Tap to remove it':`Remove hurry up (${Math.ceil(h/1000)}s)`;$('stop').disabled=l<=0;$('stop').textContent=l>0?`Stop timer (${Math.ceil(l/1000)}s)`:'Stop timer'}
+setInterval(tick,250);
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(b.dataset.c==='reset'&&!confirm('Start the whole show over?'))return;if(b.dataset.c==='walk'&&!confirm('End the game? He walks away and keeps the prize he has won so far.'))return;cmd(b.dataset.c)});
+$('hide').onclick=()=>cmd('hide',!s.hidden);$('next').onclick=()=>cmd('next');open_();
+</script></body></html>

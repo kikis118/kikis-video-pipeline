@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-role="edit"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit the show</title>
+<meta name="robots" content="noindex"><script src="shim.js"></script>
+<style>
+:root{--bg:#15120f;--card:#1f1a16;--line:#463a2e;--ink:#f4ecdf;--dim:#b8aa97;--gold:#eda143;--red:#e2725b;--green:#7fc08a}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:6px 14px;cursor:pointer}
+input[type=text],input[type=number],input[type=password],select,textarea{width:100%;background:#100d0b;border:1px solid var(--line);border-radius:6px;padding:9px 11px}textarea{resize:vertical;min-height:64px}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--gold);outline-offset:1px}input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex:none}
+header{position:sticky;top:48px;z-index:5;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 22px}header h1{font-size:20px}
+#msg{margin-left:auto;color:var(--dim)}#msg.bad{color:var(--red)}#msg.ok{color:var(--green)}#save{background:var(--gold);border-color:var(--gold);color:#1b1006;font-weight:700;min-width:120px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:22px;max-width:1700px;margin:auto}
+#side{position:sticky;top:136px;align-self:start}#pv{width:100%;aspect-ratio:16/9;border:1px solid var(--line);background:#000;display:block}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.tabs button[aria-pressed=true]{background:var(--ink);color:#1b1006;border-color:var(--ink)}#side .tabs{margin:12px 0 0}
+.row{display:grid;grid-template-columns:94px minmax(0,1fr) minmax(0,1.6fr) 88px;gap:10px;align-items:center;margin-bottom:8px}.row b{text-align:right;color:var(--gold)}.row label{display:flex;gap:8px;align-items:center}.head{color:var(--dim);font-size:14px}
+.hint{color:var(--dim);font-size:15px;margin-bottom:14px;max-width:65ch}
+#nums{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}#nums button{min-width:44px;padding:6px}#nums button[aria-pressed=true]{background:var(--gold);color:#1b1006;border-color:var(--gold);font-weight:700}
+.f{display:block;margin-bottom:14px}.f>span{display:block;margin-bottom:5px;font-size:15px;color:var(--dim)}.opt{display:flex;gap:10px;align-items:center;margin-bottom:8px}.opt i{font-style:normal;color:var(--gold);width:16px;font-weight:700}
+.act{display:flex;gap:8px;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pick{display:flex;gap:8px}.pick button{white-space:nowrap}
+#lock{background:#12333d;padding:12px 22px}#login{display:grid;gap:12px;max-width:300px;margin:18vh auto}[hidden]{display:none!important}
+@media(max-width:1000px){main{grid-template-columns:1fr}#side{position:static;order:-1}}
+</style></head><body>
+<form id="login" hidden><p>Sign in with the Google account that may run the show.</p><input id="pin" type="hidden"><button>Sign in with Google</button><p id="lerr" role="alert"></p></form>
+<div id="app" hidden>
+<header><h1 id="what"></h1><p id="msg" role="status"></p><button id="undo">Discard changes</button><button id="save">Save now</button></header>
+<p id="lock" hidden></p>
+<main><section><div id="form"></div></section>
+<aside id="side"><iframe id="pv" title="Preview" src="show.html?preview&draft"></iframe><div class="tabs" id="views"><button data-p="intro">Intro</button><button data-p="ladder">Ladder</button><button data-p="picture">Picture</button><button data-p="options">Question</button><button data-p="vote">Chat vote</button><button data-p="revealed">Right answer</button><button data-p="ended">Winning screen</button></div></aside></main></div>
+<script src="nav.js"></script>
+<script>
+const $=(i)=>document.getElementById(i);let d,saved,tab='prizes',cur=0,view='ladder',ready=false,L=null;
+const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids);return e};
+const say=(t,c='')=>{$('msg').textContent=t;$('msg').className=c};
+// While the show runs, only what has been used is locked. Each control knows its own rule.
+const lk=(node,rule)=>{node.rule=rule;node.disabled=rule();return node};
+const played=i=>Boolean(L&&i<L.questions),onAir=i=>Boolean(L&&i===L.onAir),won=i=>Boolean(L&&i<L.steps),fixed=i=>played(i)||onAir(i);
+function takeLocks(next){if(JSON.stringify(next)===JSON.stringify(L))return;L=next;banner();
+  // Something edited here went on screen before it was saved: put the real version back and say so.
+  const old=JSON.parse(saved),lost=[],back=(o,p,ks)=>{let y=false;for(const k of ks)if(JSON.stringify(o[k])!==JSON.stringify(p[k])){o[k]=p[k];y=true}return y};
+  if(L&&d.questions.length!==old.questions.length){d.questions=old.questions;d.ladder=old.ladder;lost.push('Added or removed questions')}
+  else if(L)d.questions.forEach((q,i)=>{if(back(q,old.questions[i],[...(played(i)?['q','options','answer','note','image']:[]),...(onAir(i)?['image',...(L.answer?['answer']:[])]:[])]))lost.push('Question '+(i+1));if(won(i)&&back(d.ladder[i],old.ladder[i],['label','unlock','safe']))lost.push('Prize '+(i+1))});
+  if(L?.intro&&back(d,old,['introVideo']))lost.push('Intro video');
+  if(lost.length){draw();changed();say(lost.join(', ')+': already in use, so your unsaved change was dropped','bad')}
+  else document.querySelectorAll('#form *').forEach(e=>{if(e.rule)e.disabled=e.rule()})}
+function banner(){$('lock').hidden=!L;if(L)$('lock').textContent=L.questions>=d.questions.length&&L.steps>=d.questions.length?'The result is on screen. Title and timers can still be changed. Press End show on the host panel to edit the rest.':'The show is running. You can still change everything that has not been used yet, and it saves by itself. Greyed-out parts are locked. Anything on screen right now waits until you press Save now.'}
+addEventListener('show-status',e=>{phase=e.detail.phase;if(!d)return;takeLocks(e.detail.locks);if(e.detail.version!==d.version)pull()});
+// --- saves by itself, a moment after the last change ---
+let phase='idle',timer=0,busy=false;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// Half-typed text must not reach viewers: what is on screen right now waits for the Save button.
+function onScreen(){const o=JSON.parse(saved);
+  if(phase==='intro')return ['title','kicker','introVideo'].some(k=>d[k]!==o[k]);
+  if(phase==='ladder'||phase==='ended')return !same(d.ladder,o.ladder);
+  return Boolean(L&&L.onAir!==null&&!same(d.questions[L.onAir],o.questions[L.onAir]))}
+// Someone else saved meanwhile: keep their changes, and mine wherever we both changed the same thing.
+function merge(base,mine,theirs){const out={...theirs},pick=(b,m,t)=>same(m,b)?t:m;
+  for(const k of Object.keys(theirs))if(!['version','media','questions','ladder'].includes(k))out[k]=pick(base[k],mine[k],theirs[k]);
+  const n=base.questions.length;
+  if(mine.questions.length===n&&theirs.questions.length===n)for(const k of ['questions','ladder'])out[k]=theirs[k].map((t,i)=>pick(base[k][i],mine[k][i],t));
+  else if(mine.questions.length!==n){out.questions=mine.questions;out.ladder=mine.ladder}
+  return out}
+const tidy=j=>{const locks=j.locks;delete j.locks;return [j,locks]};
+const shape=q=>({q:q.q,options:q.options,answer:q.answer,note:q.note||'',image:q.image||''});
+const norm=j=>({...j,questions:j.questions.map(shape)});
+// Redraws the form but leaves the cursor where it was.
+function redraw(){const all=()=>[...document.querySelectorAll('#form input,#form textarea,#form select')],i=all().indexOf(document.activeElement),a=document.activeElement?.selectionStart,b=document.activeElement?.selectionEnd;draw();const e=i<0?null:all()[i];if(e){e.focus({preventScroll:true});try{if(a!=null)e.setSelectionRange(a,b)}catch{}}}
+async function pull(){if(busy)return;busy=true;try{const r=await fetch('/content');if(!r.ok)return;adopt(await r.json())}catch{}finally{busy=false}if(dirty())later()}
+function adopt(j){const [t,locks]=tidy(j),theirs=norm(t),mine=norm(d),next=merge(norm(JSON.parse(saved)),mine,theirs),shown=!same({...next,version:0},{...mine,version:0});
+  d=next;saved=JSON.stringify(theirs);if(shown)redraw();takeLocks(locks);changed()}
+function later(){clearTimeout(timer);timer=setTimeout(()=>push(false),900)}
+async function push(byHand){clearTimeout(timer);if(!d||!dirty())return;if(busy)return later();
+  if(!byHand&&onScreen())return say('This is on screen now. Press Save now to update it.','bad');
+  busy=true;say('Saving');
+  try{for(let i=0;i<4;i++){
+    const sent=JSON.stringify(d),r=await fetch('/content',{method:'POST',headers:{'content-type':'application/json'},body:sent});
+    if(r.status===401){busy=false;return load()}
+    const j=await r.json();
+    if(r.ok){const s=JSON.parse(sent);s.version=d.version=j.version;s.media=d.media=j.media;saved=JSON.stringify(s);takeLocks(j.locks);const more=dirty();$('save').disabled=$('undo').disabled=!more;say(more?'Saving':'Saved','ok');busy=false;if(more)later();return}
+    const now=await (await fetch('/content')).json();
+    if(now.version===d.version){say('Not saved yet. '+j.error,'bad');break}
+    adopt(now);clearTimeout(timer);if(!dirty()){say('Saved','ok');break}
+  }}catch{say('No connection. Your edits are still here, and it keeps trying.','bad');setTimeout(later,3000)}
+  busy=false}
+const dirty=()=>JSON.stringify(d)!==saved;
+function changed(){const y=dirty();$('save').disabled=!y;$('undo').disabled=!y;if(y){say('Saving');later()}preview()}
+const field=(label,node)=>h('label',{className:'f'},h('span',{},label),node);
+const input=(o,k,max,extra={})=>h('input',{type:'text',maxLength:max,value:o[k]??'',oninput(){o[k]=this.value;changed()},...extra});
+const num=(o,k,min,max)=>h('input',{type:'number',min,max,value:o[k],oninput(){o[k]=Number(this.value);changed()}});
+function media(o,k,kinds,label){
+  const rule=()=>k==='image'?fixed(cur):Boolean(L?.intro);const sel=h('select',{onchange(){o[k]=this.value;if(k==='image')view=this.value?'picture':'options';changed()}},h('option',{value:''},'None'),...d.media.filter(f=>kinds.test(f)).map(f=>h('option',{value:f},f)));sel.value=o[k]||'';lk(sel,rule);
+  const file=h('input',{type:'file',hidden:true,accept:kinds.test('a.webm')?'.webm,.mp4':'.png,.jpg,.jpeg,.webp',async onchange(){const f=this.files[0];if(!f)return;say('Uploading '+f.name);
+    try{const r=await fetch('/upload?name='+encodeURIComponent(f.name),{method:'POST',body:f}),j=await r.json();if(!r.ok)return say(j.error,'bad');d.media.push(j.file);const old=JSON.parse(saved);old.media.push(j.file);saved=JSON.stringify(old);o[k]=j.file;if(k==='image')view='picture';draw();changed()}catch{say('Upload failed. Nothing was changed.','bad')}}});
+  return h('div',{className:'f'},h('span',{},label),h('div',{className:'pick'},sel,lk(h('button',{type:'button',onclick:()=>file.click()},'Upload'),rule),file))}
+function draw(){
+  $('what').textContent={prizes:'Edit prizes',questions:'Edit questions',settings:'Edit title and timers'}[tab];const f=$('form');
+  if(tab==='prizes')f.replaceChildren(h('p',{className:'hint'},'Each step replaces the one before it. A wrong answer drops him to the last checkpoint. Extras he has passed are kept.'),
+    h('div',{className:'row head'},h('span'),h('span',{},'Prize'),h('span',{},'Extra for chat (optional)'),h('span',{},'Checkpoint')),
+    ...d.ladder.map((l,i)=>h('div',{className:'row'},h('b',{},'Question '+(i+1)),lk(input(l,'label',20,{'aria-label':`Prize ${i+1}`}),()=>won(i)),lk(input(l,'unlock',28,{'aria-label':`Extra for step ${i+1}`}),()=>won(i)),h('label',{},lk(h('input',{type:'checkbox',checked:l.safe,'aria-label':`Question ${i+1} is a checkpoint`,onchange(){l.safe=this.checked;changed()}}),()=>won(i))))).reverse());
+  if(tab==='questions'){cur=Math.min(cur,d.questions.length-1);const q=d.questions[cur],n=d.questions.length;
+    const move=(by)=>{const [x]=d.questions.splice(cur,1);cur+=by;d.questions.splice(cur,0,x);draw();changed()};
+    f.replaceChildren(h('div',{id:'nums'},...d.questions.map((_,i)=>{const b=h('button',{type:'button',onclick(){cur=i;if(['intro','ladder','ended'].includes(view))view='options';draw();preview()}},String(i+1));b.setAttribute('aria-label',`Question ${i+1}`);b.setAttribute('aria-pressed',i===cur);return b}),
+      lk(h('button',{type:'button',onclick(){d.questions.push({q:'',options:['','','',''],answer:0});d.ladder.push({label:'',unlock:'',safe:false});cur=n;draw();changed()}},'Add question'),()=>n>=10||Boolean(L))),
+      field(`Question ${cur+1}`,lk(h('textarea',{maxLength:180,value:q.q,oninput(){q.q=this.value;changed()}}),()=>played(cur))),
+      h('div',{className:'f'},h('span',{},'Answers. Mark the right one.'),...q.options.map((o,i)=>h('div',{className:'opt'},lk(h('input',{type:'radio',name:'right',checked:q.answer===i,'aria-label':`${'ABCD'[i]} is right`,onchange(){q.answer=i;changed()}}),()=>played(cur)||onAir(cur)&&L.answer),h('i',{},'ABCD'[i]),lk(h('input',{type:'text',maxLength:60,value:o,'aria-label':`Answer ${'ABCD'[i]}`,oninput(){q.options[i]=this.value;changed()}}),()=>played(cur))))),
+      field('Note only you see (source, joke, pronunciation)',lk(input(q,'note',300),()=>played(cur))),media(q,'image',/\.(png|jpe?g|webp)$/i,'Picture (optional). Opens fullscreen, then shrinks into the question box when you press Next.'),
+      h('div',{className:'act'},lk(h('button',{type:'button',onclick:()=>move(-1)},'Move earlier'),()=>cur===0||fixed(cur)||fixed(cur-1)),lk(h('button',{type:'button',onclick:()=>move(1)},'Move later'),()=>cur===n-1||fixed(cur)),
+        lk(h('button',{type:'button',onclick(){if(!confirm(`Remove question ${cur+1}? The top prize step goes too.`))return;d.questions.splice(cur,1);d.ladder.pop();draw();changed()}},'Remove question'),()=>n===1||Boolean(L))))}
+  if(tab==='settings')f.replaceChildren(h('div',{className:'two'},field('Line above the title',input(d,'kicker',40)),field('Title',input(d,'title',18))),
+    h('div',{className:'two'},field('Chat vote (seconds)',num(d,'voteSeconds',10,180)),field('Extra time for stream delay (seconds)',num(d,'graceSeconds',0,30))),
+    h('div',{className:'two'},field('Phone a friend (seconds)',num(d,'callSeconds',10,300)),field('Hurry up (seconds)',num(d,'hurrySeconds',5,120))),field('Twitch channel for chat votes',lk(input(d,'twitchChannel',60),()=>Boolean(L?.vote))),media(d,'introVideo',/\.(webm|mp4)$/i,'Intro video (WebM is safest in OBS)'));
+}
+function preview(){const pic=d?.questions[cur]?.image;document.querySelector('[data-p=picture]').disabled=!pic;if(view==='picture'&&!pic)view='options';document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===view));if(!ready||!d)return;
+  const q=d.questions[cur],n=d.questions.length,play=['picture','options','vote','revealed'].includes(view),now=Date.now(),none={mirror:false,exalted:false,divine:false};
+  $('pv').contentWindow.postMessage({draft:{now,rev:0,phase:view==='vote'?'options':view,hidden:false,q:view==='ended'?n-1:play?cur:0,title:d.title,kicker:d.kicker,introVideo:'',ladder:d.ladder.map(l=>({label:l.label,unlock:l.unlock||'',safe:l.safe})),
+    question:play&&view!=='picture'?q.q||' ':null,image:play?q.image||null:null,big:view==='picture',options:play&&view!=='picture'?q.options:null,selected:view==='revealed'?q.answer:null,removed:[],used:none,call:null,
+    vote:view==='vote'?{endsAt:now+d.voteSeconds*1000,closesAt:now+d.voteSeconds*1000,total:100,percent:[0,1,2,3].map(i=>i===q.answer?64:12)}:null,outcome:view==='ended'?{kind:'won',rung:n}:null,answer:view==='revealed'?q.answer:null}},location.origin)}
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='draft-ready'){ready=true;preview()}});
+function section(){tab=['prizes','questions','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'prizes';view={prizes:'ladder',questions:'options',settings:'intro'}[tab];if(d){draw();preview()}}
+addEventListener('hashchange',section);section();
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{view=b.dataset.p;preview()});
+function take(j){L=j.locks;delete j.locks;d=norm(j);saved=JSON.stringify(d);banner();draw();changed()}
+async function load(){const r=await fetch('/content');if(r.status===401){$('login').hidden=false;$('app').hidden=true;$('pin').focus();return}$('login').hidden=true;$('app').hidden=false;take(await r.json())}
+$('undo').onclick=()=>{if(confirm('Discard everything since the last save?'))take({...JSON.parse(saved),locks:L})};
+$('save').onclick=()=>push(true);
+$('login').onsubmit=async(e)=>{e.preventDefault();const r=await fetch('/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:$('pin').value.trim()})});if(!r.ok){$('lerr').textContent=(await r.json()).error;return}$('pin').value='';load()};
+addEventListener('beforeunload',e=>{if(d&&dirty())e.preventDefault()});load();
+</script></body></html>
