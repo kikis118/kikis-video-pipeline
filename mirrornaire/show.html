@@ -423,7 +423,7 @@ function render(n){
     const show=n.vote&&!gone;b.fill.style.setProperty('--w',show?n.vote.percent[i]+'%':'0%');aim[i]=show?n.vote.percent[i]:null});
   if(n.outcome)recap(n);
   if(p&&p.rev!==n.rev&&!n.hidden){
-    if(Object.keys(n.used).some(k=>n.used[k]&&!p.used[k]))Sounds.hit('lifeline');
+    if(spent)Sounds.hit(spent);
     else if(p.phase!==n.phase){const h={camera:'cameras',ladder:'board',picture:'question',question:p.phase==='picture'?null:'question',options:'answers',locked:'locked',revealed:right?(n.ladder[n.q]?.safe?'checkpoint':'right'):'wrong',ended:n.outcome?.kind==='walked'?'walk':null}[n.phase];if(h)Sounds.hit(h)}}
   clock();
 }
