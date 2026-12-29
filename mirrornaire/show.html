@@ -40,7 +40,7 @@ body{background:#060b0c;color:var(--bone);font-family:"Segoe UI",system-ui,sans-
 .locked .pick,.locked .pick>i{background:var(--ember)}.locked .pick>i::before,.right .pick>i::before{opacity:0}
 .locked .pick>div,.locked .pick em,.right .pick>div,.right .pick em{color:#1c0d03}
 .right .pick,.right .pick>i{background:var(--good)}
-.right .pick{animation:pulse .28s 5 alternate}@keyframes pulse{to{filter:brightness(1.45)}}
+.right .pick{animation:pulse .7s 3 alternate ease-in-out}@keyframes pulse{to{filter:brightness(1.45)}}
 .right .ans:not(.pick)>div{opacity:.4}.ans>div{transition:opacity .4s}.right .rnow{background:var(--good)!important}
 /* chat vote */
 #vote{left:846px;top:400px;width:330px;height:264px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;background:var(--ember);color:#1c0d03;padding:0 20px;font-size:38px;font-weight:700;opacity:0;transform:translateY(24px);transition:.4s}
@@ -153,8 +153,8 @@ html,body{width:100%;height:100%;background:transparent}
 @keyframes unfold{from{transform:scaleX(.08)}}
 @keyframes textin{from{opacity:0;translate:0 16px}}
 @keyframes ansin{from{opacity:0;transform:translateX(var(--from))}}
-@keyframes press{40%{transform:scale(.96)}70%{transform:scale(1.025)}}
-@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+@keyframes press{45%{transform:scale(.985)}}
+@keyframes shake{40%{filter:brightness(1.35)}}
 @keyframes rowin{from{opacity:0;transform:translateX(90px)}}
 @keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes spend{30%{transform:scale(1.5);filter:brightness(1.8);opacity:1}}
@@ -259,23 +259,23 @@ html,body{width:100%;height:100%;background:transparent}
 #cast .cdim{left:0;top:0;width:1920px;height:1080px;background:radial-gradient(circle 1100px at 960px 330px,rgba(3,8,10,.82),rgba(3,8,10,.55) 55%,rgba(3,8,10,.25));animation:cdim 2.9s both}
 @keyframes cdim{0%,100%{opacity:0}14%,80%{opacity:1}}
 #cast .crays{width:1300px;height:1300px;margin:-650px;opacity:0;-webkit-mask:radial-gradient(#000 8%,transparent 62%);mask:radial-gradient(#000 8%,transparent 62%);background:repeating-conic-gradient(var(--c) 0 5deg,transparent 9deg 21deg,var(--c) 24deg,transparent 27deg 40deg);animation:crays 2.2s .62s both}
-@keyframes crays{0%{opacity:0;transform:scale(.2)}14%{opacity:.75}70%{opacity:.4}100%{opacity:0;transform:scale(1.15) rotate(28deg)}}
-#cast .cglow{width:760px;height:760px;margin:-380px;background:radial-gradient(#fff,var(--c) 22%,transparent 66%);animation:cglow 1.5s .6s both}
-@keyframes cglow{0%{opacity:0;transform:scale(.2)}12%{opacity:1;transform:scale(1)}45%{opacity:.4}100%{opacity:0;transform:scale(1.25)}}
-#cast .cring{width:300px;height:300px;margin:-150px;border-radius:50%;border:10px solid var(--c);animation:cring 1s .62s cubic-bezier(.1,.7,.3,1) both}#cast .cring+.cring{border-width:4px;animation-duration:1.5s;animation-delay:.72s}
-@keyframes cring{0%{opacity:0;transform:scale(.3)}10%{opacity:1}100%{opacity:0;transform:scale(5)}}
+@keyframes crays{0%{opacity:0;transform:scale(.2)}30%{opacity:.4}70%{opacity:.3}100%{opacity:0;transform:scale(1.1) rotate(14deg)}}
+#cast .cglow{width:760px;height:760px;margin:-380px;background:radial-gradient(#fff,var(--c) 22%,transparent 66%);animation:cglow 2s .5s both ease-out}
+@keyframes cglow{0%{opacity:0;transform:scale(.2)}22%{opacity:.7;transform:scale(.85)}55%{opacity:.35}100%{opacity:0;transform:scale(1.1)}}
+#cast .cring{width:300px;height:300px;margin:-150px;border-radius:50%;border:4px solid var(--c);animation:cring 1.6s .62s cubic-bezier(.1,.7,.3,1) both}#cast .cring+.cring{border-width:2px;animation-duration:2.1s;animation-delay:.8s}
+@keyframes cring{0%{opacity:0;transform:scale(.3)}15%{opacity:.7}100%{opacity:0;transform:scale(4)}}
 #cast .corb{width:210px;height:210px;margin:-105px;background:center/contain no-repeat;animation:corb 2.6s both}
-@keyframes corb{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}21%{transform:scale(1.25) rotate(-8deg)}24%{transform:scale(1)}78%{transform:scale(1.06);opacity:1}100%{transform:scale(1.5);opacity:0}}
-#cast.mirror .corb{animation:corbm .64s both}@keyframes corbm{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}85%{transform:scale(1.25)}99%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes corb{0%{transform:translate(var(--fx),var(--fy)) scale(.37);animation-timing-function:cubic-bezier(.4,0,.2,1)}24%{transform:scale(1.04)}78%{transform:scale(1.1);opacity:1}100%{transform:scale(1.16);opacity:0}}
+#cast.mirror .corb{animation:corbm .64s both}@keyframes corbm{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}85%{transform:scale(1.04)}99%{opacity:1}100%{transform:scale(1.04);opacity:0}}
 #cast .cbit{animation:cbit var(--t) .62s cubic-bezier(.12,.7,.4,1) both}
 #cast.mirror .cbit{width:260px;height:260px;margin:-130px;background:center/contain no-repeat}
 #cast:not(.mirror) .cbit{width:46px;height:7px;margin:-3px -23px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--c) 60%,#fff)}
 @keyframes cbit{0%{opacity:0;transform:none}2%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s))}}
 #cast .cword{left:0;top:505px;width:1920px;text-align:center;color:#fffaf0;text-shadow:0 4px 22px #000,0 0 4px #000;animation:cword 2.2s .68s both}
 #cast .cword b{display:block;font-size:104px;line-height:1.05;font-weight:800;text-transform:uppercase;letter-spacing:.02em}#cast .cword span{font-size:42px;font-weight:700;color:var(--c)}
-@keyframes cword{0%{opacity:0;transform:scale(1.7)}12%{opacity:1;transform:scale(1)}82%{opacity:1;transform:scale(1.02)}100%{opacity:0;transform:scale(1.04)}}
-#orbs>div{position:relative}#orbs .used:not(.going)::after{content:'USED';position:absolute;left:50%;top:26px;width:122px;margin-left:-61px;font-size:33px;line-height:44px;font-weight:800;letter-spacing:.06em;color:#fffaf0;background:#a8321f;border:3px solid #fffaf0;rotate:-9deg;animation:stamp .45s cubic-bezier(.2,1.4,.4,1) both}
-@keyframes stamp{0%{opacity:0;transform:scale(2.6)}60%{opacity:1;transform:scale(.92)}100%{transform:none}}
+@keyframes cword{0%{opacity:0;transform:translateY(22px)}22%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+#orbs>div{position:relative}#orbs .used:not(.going)::after{content:'USED';position:absolute;left:50%;top:26px;width:122px;margin-left:-61px;font-size:33px;line-height:44px;font-weight:800;letter-spacing:.06em;color:#fffaf0;background:#a8321f;border:3px solid #fffaf0;rotate:-9deg;animation:stamp .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(1.25)}100%{transform:none}}
 #orbs .going .ic{animation:none!important;opacity:0!important;transition:none}
 .mcast .ans.gone>div,.mcast .ans.gone>i::before{transition:opacity .35s 1.15s,transform .35s 1.15s!important}
 
@@ -331,7 +331,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="picbg"></div><div id="pic"><img alt=""></div>
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
-<script src="sound.js?v=1d61a2e306"></script>
+<script src="sound.js?v=cf9095d5e4"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -437,9 +437,9 @@ function cast(k){
   c.style.setProperty('--fx',x-960+'px');c.style.setProperty('--fy',y-330+'px');c.style.setProperty('--c',{mirror:'#9fe6ee',exalted:'#ffc04d',divine:'#ffe9a8'}[k]);
   for(const n of ['cdim','crays','cglow','cring','cring'])el('div',c).className=n;
   const count=k==='mirror'?16:34;
-  for(let i=0;i<count;i++){const b=el('div',c),a=(i+(k==='mirror'?.5:Math.random()))/count*Math.PI*2,far=k==='mirror'?420+Math.random()*420:380+Math.random()*560;b.className='cbit';
+  for(let i=0;i<count;i++){const b=el('div',c),a=(i+(k==='mirror'?.5:Math.random()))/count*Math.PI*2,far=k==='mirror'?300+Math.random()*330:300+Math.random()*420;b.className='cbit';
     if(k==='mirror'){const p=(q,d)=>(50+Math.cos(q)*d)+'% '+(50+Math.sin(q)*d)+'%',w=Math.PI/count,inner=i%2?0:14;b.style.backgroundImage=pic;b.style.clipPath='polygon('+[p(a-w,inner),p(a-w,60),p(a+w,60),p(a+w,inner+6)].join(',')+')'}
-    for(const [n,v] of [['--x',(k==='mirror'?Math.cos(a)*far:far)+'px'],['--y',(k==='mirror'?Math.sin(a)*far+180:0)+'px'],['--r',k==='mirror'?(Math.random()-.5)*300+'deg':'0deg'],['--s',k==='mirror'?1.5:1.2],['--t',.9+Math.random()*.8+'s']])b.style.setProperty(n,v);
+    for(const [n,v] of [['--x',(k==='mirror'?Math.cos(a)*far:far)+'px'],['--y',(k==='mirror'?Math.sin(a)*far+180:0)+'px'],['--r',k==='mirror'?(Math.random()-.5)*110+'deg':'0deg'],['--s',k==='mirror'?1.15:1],['--t',1.5+Math.random()*.8+'s']])b.style.setProperty(n,v);
     if(k!=='mirror')b.style.rotate=a+'rad'}
   const orb=el('div',c);orb.className='corb';orb.style.backgroundImage=pic;
   const w=el('div',c);w.className='cword';el('b',w,LIFE[k]);el('span',w,'Lifeline used');
