@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mirrornaire show page</title>
+<link rel="stylesheet" href="fonts/kanit.css">
+<meta name="robots" content="noindex">
+<style>
+:root{--deep:#0b1719;--panel:#10262a;--bone:#efe9dc;--mist:#9db4b3;--steel:#7f9ea1;--ember:#f08a3c;--glass:#bfe3e6;--good:#6fc38a}
+*{box-sizing:border-box;margin:0}
+body{background:#060b0c;color:var(--bone);font-family:Kanit,"Segoe UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#frame{flex:1;position:relative;overflow:hidden;min-height:0}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--deep)}
+#stage>*{position:absolute}
+#game,#game svg{inset:0;width:100%;height:100%}
+#cam{overflow:hidden;left:40px;top:740px;width:480px;height:300px;outline:4px solid var(--steel);transition:all .9s cubic-bezier(.6,0,.2,1)}
+#cam svg{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transition:transform .9s cubic-bezier(.6,0,.2,1)}
+.full #cam{left:0;top:0;width:1920px;height:1080px;outline-width:0}
+#hostfig{transform:translateX(900px);transition:transform 1.2s .3s cubic-bezier(.2,.7,.2,1)}
+.host #hostfig{transform:none}
+#sub{left:48px;top:40px;padding:10px 24px 14px;background:rgba(11,23,25,.86);z-index:6;transition:opacity .4s}
+#sub span{display:block;font-size:22px;color:var(--mist)}#sub b{font-size:50px;line-height:1;font-variant-numeric:tabular-nums}
+#burst{inset:0;z-index:5;opacity:0;transition:opacity .25s;background:radial-gradient(circle at 50% 46%,rgba(16,38,42,.55),#081113 72%)}
+.burst #burst{opacity:1}#burst svg{position:absolute;inset:0}
+.burst #sub{opacity:0}
+#burst path{fill:none;stroke:var(--glass);stroke-width:4;stroke-dasharray:1;stroke-dashoffset:1}
+.burst #burst path{animation:crack .7s forwards}@keyframes crack{to{stroke-dashoffset:0}}
+#burst h1{position:absolute;left:0;right:0;top:350px;text-align:center;font:700 150px/1 Kanit,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;text-shadow:0 8px 50px #000}
+#burst h1 small{display:block;font:600 52px/1.3 Kanit,"Segoe UI",system-ui,sans-serif;letter-spacing:0;color:var(--glass)}
+#shade{left:0;right:0;bottom:0;height:620px;background:linear-gradient(transparent,rgba(7,15,17,.94) 62%);opacity:0;transition:opacity .5s}
+.q #shade,.ladder #shade{opacity:1}
+/* question and answers */
+#qa{left:0;top:700px;width:1920px;height:380px;opacity:0;transform:translateY(60px);transition:.55s}
+.q #qa{opacity:1;transform:none}
+.bar{position:absolute;height:3px;left:0;width:1920px;background:var(--steel)}
+.hex{position:absolute;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%);background:var(--steel);transition:background .3s}
+.hex>i{position:absolute;inset:3px;clip-path:inherit;background:var(--panel);transition:background .3s;overflow:hidden}
+.hex>i::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:#2f6a70;transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.hex>div{position:absolute;inset:0;display:flex;align-items:center;padding:0 62px;gap:22px;font-weight:500;font-size:40px}
+#question{--c:52px;left:130px;top:0;width:1660px;height:128px}
+#question>div{justify-content:center;text-align:center;font-size:46px}
+.ans{--c:36px;width:800px;height:92px}.ans em{font-style:normal;color:var(--ember)}.ans strong{margin-left:auto;font-size:46px;opacity:0;transition:opacity .4s;font-variant-numeric:tabular-nums}
+.vote .ans strong,.locked .ans strong,.right .ans strong{opacity:1}
+.locked .pick,.locked .pick>i{background:var(--ember)}.locked .pick>i::before,.right .pick>i::before{opacity:0}
+.locked .pick>div,.locked .pick em,.right .pick>div,.right .pick em{color:#1c0d03}
+.right .pick,.right .pick>i{background:var(--good)}
+.right .pick{animation:pulse .7s 3 alternate ease-in-out}@keyframes pulse{to{filter:brightness(1.45)}}
+.right .ans:not(.pick)>div{opacity:.4}.ans>div{transition:opacity .4s}.right .rnow{background:var(--good)!important}
+/* chat vote */
+#vote{left:846px;top:400px;width:330px;height:264px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15;background:var(--ember);color:#1c0d03;padding:0 20px;font-size:38px;font-weight:600;opacity:0;transform:translateY(24px);transition:.4s}
+#vote b{font-size:120px;line-height:1.05;font-variant-numeric:tabular-nums}.vote #vote{opacity:1;transform:none}
+/* right column */
+#rungs{right:48px;top:44px;width:76px;display:flex;flex-direction:column-reverse;gap:7px;opacity:0;transition:opacity .5s}
+.q #rungs{opacity:1}
+#rungs div{height:52px;display:grid;place-items:center;font-size:27px;font-weight:500;color:var(--mist);background:rgba(11,23,25,.86)}
+.rsafe{color:var(--bone)!important;box-shadow:inset 6px 0 var(--glass)}.rdone{background:#24565b!important;color:var(--bone)!important}.rnow{background:var(--ember)!important;color:#1c0d03!important}
+#orbs{right:156px;top:44px;display:flex;gap:16px;opacity:0;transition:opacity .5s}.q #orbs{opacity:1}
+#orbs div{width:112px;text-align:center;font-size:20px;font-weight:500;background:rgba(11,23,25,.86);padding:10px 0 8px;transition:opacity .4s}
+#orbs svg{width:70px;height:70px;display:block;margin:0 auto 4px}.usedx #ex{opacity:.3}
+/* ladder */
+#ladder{left:0;top:0;width:1920px;height:1080px;opacity:0;visibility:hidden;transition:.5s;background:linear-gradient(90deg,rgba(7,15,17,.1) 30%,rgba(7,15,17,.93) 62%)}
+.ladder #ladder{opacity:1;visibility:visible}
+#ladder ol{position:absolute;right:110px;top:70px;width:700px;list-style:none;padding:0;display:flex;flex-direction:column-reverse;gap:10px}
+#ladder li{height:84px;display:flex;align-items:center;gap:28px;font-size:38px;font-weight:500;padding:0 34px;background:var(--panel);color:var(--mist)}
+#ladder li b{width:54px;text-align:right;font-size:44px;font-variant-numeric:tabular-nums}#ladder li span{margin-left:auto;font-size:26px;color:var(--glass)}
+#ladder li{white-space:nowrap}#ladder li span{white-space:pre;text-align:right;font-size:25px;line-height:1.25}#ladder li.n span{color:inherit}#ladder li.s{color:var(--bone)}#ladder li.d{background:#24565b;color:var(--bone)}#ladder li.n{background:var(--ember);color:#1c0d03}
+
+/* live page */
+html,body{width:100%;height:100%;background:transparent}
+#stage{opacity:0;transition:opacity .5s}#stage.on{opacity:1}
+#stage{background:transparent}#cam{display:none}.preview #cam{display:block}
+#cam{left:0;top:0;width:1920px;height:1080px;outline:0}
+#burst video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vote{opacity:0}.timer #vote{opacity:1;transform:none}
+#vote.closed{background:var(--panel);color:var(--bone)}
+.ans{opacity:0}.open .ans{opacity:1}.ans strong{opacity:1}
+#question.long>div{font-size:36px;padding:0 90px}#question.xl>div{font-size:29px;padding:0 90px}
+.ans.long>div{font-size:33px;line-height:1.1}
+.ans.gone>div,.ans.gone>i::before{opacity:.13}
+.ans.sel{background:var(--ember)}
+.ans.good,.ans.good>i{background:var(--good)}.ans.bad,.ans.bad>i{background:#d4523c}
+.ans.good>i::before,.ans.bad>i::before{opacity:0}
+.ans.good>div,.ans.good em{color:#06180c}.right .ans.good>div,.right .ans.bad>div{opacity:1}.ans.bad>div,.ans.bad em{color:#fff}
+.ans.good{animation:pulse .7s 3 alternate ease-in-out}
+.right .rnow{background:var(--ember)!important}.right .rnow.hit{background:var(--good)!important}.right .rnow.miss{background:#d4523c!important;color:#fff!important}
+/* the real icon covers the drawn one once its file is there */
+.ic{display:block;position:relative;width:78px;height:78px;margin:0 auto 4px}.ic svg{margin:4px auto 0!important}.ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}.ic.real svg{visibility:hidden}.ic.real img{opacity:1}
+#orbs .used{opacity:.3}
+#qimg{left:330px;top:40px;width:1080px;height:630px;object-fit:contain;background:#000;display:none}
+#end{left:0;right:0;bottom:90px;text-align:center;opacity:0;transition:.5s}.ended #end,.ended #shade{opacity:1}.ended #end{transition-delay:.45s}
+#end h1{font:700 130px/1.05 Kanit,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em}#end p{font-size:42px;color:var(--glass);margin-top:12px}
+/* clean quiz look with a small gold touch */
+:root{--steel:#b9853f;--glass:#ffd58a;--ember:#f08c2e}
+.fr{position:absolute;overflow:visible;pointer-events:none}
+.hex{background:none}.hex>i{inset:0}
+.bar{background:linear-gradient(90deg,#7d5524,#d9a14d 50%,#7d5524)}
+.ans em{color:#ffc978}
+.ans.sel>i{background:#4a2f17}
+#rungs div,#orbs div{border:1px solid rgba(217,161,77,.45)}
+.rsafe{box-shadow:inset 5px 0 #ffd58a}
+#ladder li{border:1px solid rgba(217,161,77,.4)}#ladder li.n{border-color:#ffd58a}
+#vote{outline:2px solid #ffd58a;outline-offset:-9px}#vote.closed{outline-color:#b9853f}
+#cracks path{stroke:#cfe9ec}
+#burst h1 span,#end h1{background:linear-gradient(#fff6de 25%,#f0c06a 85%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .08em .12em;display:inline-block;line-height:1.05}
+#burst h1{text-shadow:none}#burst h1 small{color:var(--bone)}
+/* hierarchy: 1 question, 2 answers, 3 countdown, 4 ladder and lifelines */
+:root{--bone:#fffaf0;--panel:#0c1d21}
+#shade{height:700px;background:linear-gradient(transparent,rgba(3,8,10,.82) 45%,#03080a 80%)}
+#question{height:140px}#question>i{background:radial-gradient(ellipse at 50% 40%,#23606b,#0f2e35 48%,#07161a 100%)}
+#question>div{font-size:52px;font-weight:600;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7)}#question.long>div{font-size:42px;line-height:1.15}#question.xl>div{font-size:33px;line-height:1.15}
+.ans>i{background:linear-gradient(#12333a,#081619)}.ans>i::before{background:linear-gradient(#3d8a93,#22616a)}
+.ans>div{font-size:39px;color:#f6eedf}.ans em{color:#ffbf5e;font-weight:600;font-size:42px}.ans.long em{font-size:36px}.ans strong{font-size:50px;font-weight:600;color:#fff}
+.ans.sel>i{background:linear-gradient(#7a4718,#3f240c)}
+.locked .pick>i{background:linear-gradient(#ffc467,#ee7d1b)}.locked .pick>div,.locked .pick strong{color:#1a0c02}
+.locked .ans:not(.pick)>div,.locked .ans:not(.pick)>i::before{opacity:.45}
+.ans.good>i{background:linear-gradient(#8fe39d,#3f9f5a)}.ans.good strong,.ans.good>div{color:#04150a}.ans.bad>i{background:linear-gradient(#ec6a4d,#b3331d)}
+.right .ans:not(.good):not(.bad)>div{opacity:.32}.right .ans:not(.good):not(.bad)>i::before{opacity:.25}
+.bar{height:3px;background:linear-gradient(90deg,#6d4a20,#e0a850 50%,#6d4a20)}
+#vote{gap:2px;background:linear-gradient(#ffb850,#ea7a1c);box-shadow:0 10px 40px rgba(0,0,0,.6)}#vote span{font-size:33px;font-weight:600}#vote b{font-size:138px;font-weight:600;line-height:1}
+#rungs{align-items:flex-end;width:92px}#rungs div{width:66px;height:48px;font-size:25px;background:rgba(4,11,13,.86);border-color:rgba(217,161,77,.28);color:#8fa3a2}
+#rungs .rsafe{color:#ffd58a!important;font-weight:600;border-color:rgba(255,213,138,.65)}#rungs .rdone{background:#17434a!important;color:#cfe3e1!important}
+#rungs .rnow{width:92px;height:62px;font-size:38px;font-weight:600;background:linear-gradient(#ffc467,#ee7d1b)!important;color:#1a0c02!important;border-color:#ffe0a3;box-shadow:none}
+#orbs{right:172px}#orbs div{width:172px;font-size:23px;font-weight:600;padding:10px 0 11px;background:rgba(4,11,13,.86);border-color:rgba(217,161,77,.5)}.ic{width:78px;height:78px}#orbs svg{width:70px;height:70px}
+#orbs .used{opacity:1;color:#75817f;border-color:rgba(255,255,255,.1)}#orbs .used .ic{opacity:.25;filter:grayscale(1)}
+#ladder{background:linear-gradient(90deg,transparent 28%,rgba(3,8,10,.96) 60%)}#ladder ol{top:58px;gap:9px}
+#ladder li{height:82px;background:linear-gradient(90deg,#102b31,#08171a);color:#a9bbb9}#ladder li b{color:#c99a55}#ladder li span{font-size:26px}
+#ladder li.s{color:#fff;font-weight:600;border-color:rgba(255,213,138,.75);box-shadow:inset 8px 0 #ffd58a}#ladder li.s b{color:#ffd58a}
+#ladder li:last-child{height:112px;font-size:54px;font-weight:600;color:#ffe3a8;border:2px solid #ffd58a;background:linear-gradient(90deg,#4a2f12,#1c1208)}#ladder li:last-child b{color:#ffe3a8;font-size:54px;width:64px}#ladder li:last-child span{font-size:30px}
+#ladder li.d{background:#0f3238;color:#7f9a98;box-shadow:none;border-color:transparent}#ladder li.d b{color:#7f9a98}
+#ladder li.n{margin-left:-44px;height:96px;font-size:48px;font-weight:600;background:linear-gradient(#ffc467,#ee7d1b);color:#1a0c02;border-color:#ffe0a3;box-shadow:none}#ladder li.n b{color:#1a0c02;font-size:54px}
+#burst h1{font-size:176px;top:320px}#burst h1 small{font-size:46px;font-weight:500;margin-bottom:4px}
+#end h1{font-size:150px}#end p{font-weight:500;color:#fff}
+/* minimal pass: flat fills, few lines, larger text */
+.bar{display:none}
+#question>i{background:#0b2329}#question>div{font-size:56px;text-shadow:none}#question.long>div{font-size:45px}#question.xl>div{font-size:35px}
+.ans>i{background:#0b2329}.ans>i::before{background:#28666f}
+.ans>div{font-size:40px;font-weight:500;color:#fff}.ans.long>div{font-size:34px;line-height:1.1}.ans em,.ans.long em{font-size:42px}
+.ans.sel>i{background:#5c3816}.locked .pick>i{background:#f79a35}.ans.good>i{background:#5fc47a}.ans.bad>i{background:#cf4529}
+#vote{background:#f79a35;outline:none}
+#rungs div{border:0;background:rgba(4,11,13,.8);color:#b4c3c1}#rungs .rsafe{box-shadow:none}#rungs .rnow{background:#f79a35!important}
+#orbs div{border:0;background:rgba(4,11,13,.8)}
+#ladder li{border:0;background:#0b2329;color:#c6d3d1}#ladder li.s{box-shadow:none}
+#ladder li:last-child{border:0;background:#3a2610}#ladder li.d{background:#081a1e}#ladder li.n{background:#f79a35;color:#1a0c02}
+/* picture questions: fullscreen first, then parked inside the question box */
+#stage #qimg{display:none}
+#picbg{inset:0;z-index:7;background:#03080a;opacity:0;transition:opacity .6s}.big #picbg{opacity:1}
+#pic{z-index:8;overflow:hidden;opacity:0;transform:scale(.8);transform-origin:50% 50%;transition:transform .95s cubic-bezier(.62,0,.16,1),opacity .45s;pointer-events:none}
+#pic img{display:block;width:100%;height:100%}
+#pic.docked{transform:var(--dock)}
+.big #pic.ready{opacity:1;transform:none}.thumb #pic.ready:not(.nofit){opacity:1}
+#pic::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,236,190,.5) 50%,transparent 60%);transform:translateX(-100%)}
+.big #pic.ready::after{animation:sweep 1s .35s backwards}
+.big #vote{z-index:9;left:1550px;top:40px}
+#question.withpic>div{padding-left:320px;padding-right:90px}
+/* motion */
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes unfold{from{transform:scaleX(.08)}}
+@keyframes textin{from{opacity:0;translate:0 16px}}
+@keyframes ansin{from{opacity:0;transform:translateX(var(--from))}}
+@keyframes press{45%{transform:scale(.985)}}
+@keyframes shake{40%{filter:brightness(1.35)}}
+@keyframes rowin{from{opacity:0;transform:translateX(90px)}}
+@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes spend{30%{transform:scale(1.5);filter:brightness(1.8);opacity:1}}
+@keyframes beat{from{transform:scale(1.28)}}
+@keyframes zoomin{from{opacity:0;transform:scale(.72)}}
+@keyframes riseup{from{opacity:0;transform:translateY(34px)}}
+@keyframes fall{from{transform:translateY(-80px) rotate(0)}to{transform:translateY(1180px) rotate(var(--spin))}}
+.q #question,.q .fr{animation:unfold .6s cubic-bezier(.2,.8,.2,1) backwards}
+.q #question>div{animation:textin .45s .4s backwards}
+.ans{transition:opacity .35s}.open .ans{animation:ansin .5s var(--d) cubic-bezier(.2,.8,.2,1) backwards}
+.open .ans.pick{animation:ansin .5s var(--d) backwards,press .45s}
+.open .ans.good{animation:ansin .5s var(--d) backwards,pulse .7s 3 alternate ease-in-out}
+.open .ans.bad{animation:ansin .5s var(--d) backwards,shake .5s}
+.ans.gone>div{transition:opacity .4s,transform .4s;transform:scale(.94)}
+.ladder #lad li{animation:rowin .45s calc(var(--i)*45ms) cubic-bezier(.2,.8,.2,1) backwards}
+.ladder #lad li.n{animation:rowin .45s calc(var(--i)*45ms) backwards,grow .55s .55s cubic-bezier(.6,0,.2,1) backwards}
+.q #orbs div{animation:riseup .4s calc(.2s + var(--i)*80ms) backwards}
+#orbs .ic{transition:opacity .4s,filter .4s}#orbs .used .ic{animation:spend .8s}
+.timer #clock.hot{animation:beat .3s}
+.burst #title{animation:zoomin .8s .25s cubic-bezier(.2,.9,.2,1) backwards}.burst #kicker{animation:textin .5s .7s backwards}
+.ended #endh{animation:zoomin .7s .45s cubic-bezier(.2,.9,.2,1) backwards}.ended #recap{animation:textin .5s .95s backwards}
+#shards{inset:0;overflow:hidden;opacity:0;transition:opacity .4s}.won #shards{opacity:1}
+#shards i{position:absolute;top:0;width:15px;height:26px;background:var(--col);clip-path:polygon(50% 0,100% 45%,40% 100%,0 35%);transform:translateY(-80px)}
+.won #shards i{animation:fall var(--t) var(--dl) linear 3 backwards}
+/* gold lines running behind the question and answers */
+.bar{display:block;height:3px;background:linear-gradient(90deg,#8a5f2a,#ffd58a 50%,#8a5f2a);opacity:0;transform:scaleX(0);transition:transform .7s .15s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.q .bar:first-child,.open .bar{opacity:1;transform:none}
+/* ladder: framed board, pointed rows like the question box */
+#ladder ol{top:64px;right:96px}
+#ladder li{--c:26px;--edge:linear-gradient(#8a6533,#4f3a1e);--fill:#0c252b;--b:2px;position:relative;z-index:1;isolation:isolate;border:0;background:none!important;padding:0 44px 0 38px;gap:0}
+#ladder li::before,#ladder li::after{content:"";position:absolute;inset:0;z-index:-2;background:var(--edge);clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% 50%,calc(100% - var(--c)) 100%,var(--c) 100%,0 50%)}
+#ladder li::after{inset:var(--b) calc(var(--b)*1.3);z-index:-1;background:var(--fill)}
+#ladder li b{width:58px;color:#d9a14d;margin-right:26px;padding-right:20px;box-sizing:content-box;border-right:2px solid rgba(217,161,77,.45);line-height:1.1}
+#ladder li.s{--edge:linear-gradient(#ffe3a8,#c98f45);--fill:linear-gradient(90deg,#1d4c55,#0f2e35);--b:3px}#ladder li.s b{border-color:rgba(255,213,138,.7)}
+#ladder li.d{--edge:#2d4a4c;--fill:#0a1d21}#ladder li.d b{border-color:rgba(127,154,152,.35)}#ladder li.d span{color:#a89468}
+#ladder li:last-child{--edge:linear-gradient(#fff0c4,#d9953f);--fill:linear-gradient(#6b4418,#2b1a0a);--b:5px}#ladder li:last-child b{width:64px;border-color:#ffd58a}
+#ladder li.n{--c:30px;--edge:linear-gradient(#fff0c4,#ffd58a);--fill:linear-gradient(#ffb95c,#ee8420);--b:4px;margin:0 -44px}#ladder li.n b{border-color:rgba(26,12,2,.45)}#ladder li.n:last-child,#ladder li.n:last-child b{color:#1a0c02}
+#ladder ol{width:790px}#ladder li span{padding-left:22px}
+.ans.gone>div,.ans.gone>i::before{opacity:.13!important}
+/* ladder, tidy: even rows, one text column each for question, prize and extra */
+#rungs div{line-height:48px;font-weight:500}#rungs .rnow{line-height:62px;font-size:34px}
+#ladder ol{width:840px;right:90px;top:75px;gap:10px}
+#ladder li,#ladder li:last-child,#ladder li.n{--c:24px;height:84px;padding:0 42px;font-size:38px;font-weight:500;color:#fff;--b:2px;--edge:#5b4a2c;--fill:#0c252b}
+#ladder li b,#ladder li:last-child b,#ladder li.n b{width:186px;margin:0 20px 0 0;padding:0;border:0;text-align:left;font-size:32px;font-weight:500;color:#d9b27a;line-height:1}
+#ladder li span,#ladder li:last-child span{font-size:23px;font-weight:500;line-height:1.3;color:#ffd58a;padding-left:18px}
+#ladder li.s{--edge:#e0a850;--fill:#12363e}#ladder li.s b{color:#ffd58a}
+#ladder li:last-child{--edge:#ffd58a;--fill:#4a2f12;--b:3px;font-weight:600;color:#ffe9bd}#ladder li:last-child b{color:#ffd58a}
+#ladder li.d{--edge:#1d3639;--fill:#091a1e;color:#6f8886}#ladder li.d b,#ladder li.d span{color:#6f8886}
+#ladder li.n{--edge:#ffe0a3;--fill:#f79a35;--b:3px;margin:0 -24px;padding:0 66px;font-weight:600;color:#1a0c02}#ladder li.n b,#ladder li.n:last-child b,#ladder li.n span{color:#1a0c02}
+/* checkpoints: blue, and they stay lit once passed */
+#ladder li.s{--edge:linear-gradient(#a6e4ff,#3d9fdc);--fill:linear-gradient(90deg,#174a73,#0e2c47);--b:3px}#ladder li.s b{color:#9fdcff}
+#ladder li em{font-style:normal;font-weight:600;font-size:26px;color:#9fdcff;text-shadow:0 0 14px rgba(90,190,255,.75)}#ladder li em svg{width:27px;height:27px;vertical-align:-5px;margin-right:9px;filter:drop-shadow(0 0 5px rgba(90,190,255,.9))}
+#ladder li.s.d{--edge:#2f6d96;--fill:#0c2539;color:#8fa9b8}#ladder li.s.d b,#ladder li.s.d em{color:#6db4dc}#ladder li.s.d span{color:#8fa9b8}
+#ladder li.s.n{--edge:#a6e4ff;--fill:#f79a35;--b:4px}#ladder li.s.n b,#ladder li.s.n em{color:#1a0c02;text-shadow:none}#ladder li.s.n em svg{filter:none}
+#rungs .rsafe{color:#9fdcff!important;background:#123a5a;box-shadow:inset 4px 0 #6cc6f5}#rungs .rsafe.rdone{background:#123a5a!important}#rungs .rsafe.rnow{color:#1a0c02!important;box-shadow:inset 6px 0 #6cc6f5}
+#rungs p{width:92px;text-align:right;font-size:22px;font-weight:600;line-height:26px;color:#fff;text-shadow:0 1px 5px #000,0 0 3px #000}
+/* intro: strands fade out behind the words, and the mirror never sits still */
+/* See-through, so the (blurred) camera stays visible between the cracks. The blur itself is done in OBS. */
+#burst{background:rgba(5,14,17,.14)}#burst #cracks .pane{stroke:none;fill:#061216;animation:none;opacity:var(--o)}
+.preview .burst #cam{filter:blur(16px)}
+/* the preview keeps showing the camera when the show itself is away, as OBS does */
+.preview #stage{opacity:1}.preview #stage:not(.on)>:not(#cam){opacity:0!important;transition:opacity .5s!important}
+#emblem{position:absolute;left:510px;top:90px;width:900px;height:900px}#emblem svg{width:900px;height:900px}
+#emblem .sheen{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,rgba(8,22,28,.55) 30%,transparent 72%),conic-gradient(from 20deg,#10323c,#2f6675 9%,#143a45 16%,#0d2a33 34%,#3b7585 42%,#12343f 50%,#0d2a33 68%,#2b6070 77%,#10323c 88%,#10323c)}
+#ktext,#ktext2{fill:#fff;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.burst #emblem{animation:zoomin .9s .1s cubic-bezier(.2,.9,.2,1) backwards}.burst .sheen{animation:turn 70s linear infinite}.burst .ticks{animation:turn 110s linear infinite reverse}
+.burst #plate{animation:unfold .6s .45s cubic-bezier(.2,.8,.2,1) backwards,textin .3s .45s backwards}
+@keyframes turn{to{transform:rotate(360deg)}}
+/* Solid behind the emblem, black fading out from it, and a vignette. The camera only shows in between, through the cracks. */
+#burst #cracks{z-index:-1}#burst::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle 800px at 50% 50%,#03090b 51%,rgba(3,9,11,.86) 56%,rgba(3,9,11,.5) 70%,rgba(3,9,11,.16) 86%,rgba(3,9,11,0) 100%),
+  radial-gradient(ellipse 62% 66% at 50% 50%,rgba(2,6,8,0) 62%,rgba(2,6,8,.42) 84%,rgba(2,6,8,.86) 112%,rgba(2,6,8,.95) 130%)}
+#cracks path{stroke:#c9eaf0}
+/* The strands themselves stay still; only the light on them moves, on a small canvas. Redrawing the whole screen every frame made the intro stutter. */
+#light{position:absolute;inset:0;width:1920px;height:1080px;z-index:-1}
+#burst::after{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(ellipse 34% 26% at 34% 60%,rgba(110,175,205,.13),transparent),radial-gradient(ellipse 30% 30% at 68% 36%,rgba(150,190,215,.11),transparent)}
+#burst h1 small{font-size:50px;font-weight:600;color:#fff;text-shadow:0 2px 12px #000}
+#burst #title{background:linear-gradient(105deg,transparent 44%,#fff 50%,transparent 56%) 150% 0/300% 100% no-repeat,linear-gradient(#fff1cc 20%,#eeb04c 88%);-webkit-background-clip:text;background-clip:text}
+.burst #title{animation:zoomin .8s .25s cubic-bezier(.2,.9,.2,1) backwards,shine 9s 1.2s ease-in-out infinite}
+@keyframes shine{0%{background-position:150% 0,0 0}35%,100%{background-position:-50% 0,0 0}}
+#burst h1{top:436px;height:208px;display:flex;align-items:center;justify-content:center}#burst #title{line-height:1.1;white-space:nowrap}.burst #title{animation-delay:.75s,2s}
+/* real mirrors, divines and exalts, all toned to the same gold, drift round the middle and stay upright */
+.s1{--sp:90s}.s2{--sp:64s}div.spin{position:absolute;inset:0}.burst .spin{animation:turn var(--sp) linear infinite}
+.spin img{position:absolute;object-fit:contain;opacity:.62}.s2 img{opacity:.45}
+.burst .spin img{animation:turn var(--sp) linear infinite reverse}
+/* Hurry up sits top left; the lifeline clocks stay beside the camera */
+#vote{transition:opacity .4s,transform .4s,background .4s}#stage #vote.hurry{left:40px;top:40px;width:230px;height:180px;padding:0 12px}#vote.hurry span{font-size:27px}#vote.hurry b{font-size:92px}
+/* name tags on the cameras */
+.tag{left:0;width:640px;height:150px;transform:translateX(-105%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}.tag.r{left:auto;right:0;transform:translateX(105%)}.tag.r svg{transform:scaleX(-1)}.tag.r b,.tag.r span{left:auto;right:92px}.tag.up,.tag.r.up{transform:none}.tag svg{position:absolute;inset:0}
+.tag b,.tag span{position:absolute;left:92px;white-space:nowrap}.tag b{top:20px;font-size:62px;line-height:1.1;font-weight:600;color:#fff}.tag span{top:91px;font-size:32px;line-height:1.2;font-weight:500;color:#ffd58a}
+/* end screen recap */
+#end{bottom:36px}#end h1{font-size:96px}
+#recap{width:1240px;margin:0 auto;background:#0b2329;border:3px solid #d9a14e;color:#fff}
+#won{padding:22px 40px 24px}#won span,#won b,#won i{display:block;font-style:normal}#won span{font-size:32px;font-weight:500;color:#bfe3e6}#won b{font-size:92px;line-height:1.1;font-weight:600;color:#ffb850}#won b.long{font-size:58px}#won i{font-size:32px;font-weight:500;margin-top:6px}#won i:empty{display:none}#won i{white-space:pre-line}
+/* A win is only the word, low on the screen, so his face stays in view. */
+.won #recap{display:none}.won #end{bottom:70px}.won #end h1{font-size:172px;line-height:1;letter-spacing:.01em}
+/* It pops in, holds, goes away and comes back, every 2 seconds. */
+.won #endh{animation:zoomin .7s .45s cubic-bezier(.2,.9,.2,1) backwards,flash 2s 1.15s infinite}
+@keyframes flash{0%,62%{opacity:1;transform:none}70%{opacity:0;transform:scale(1.06)}86%{opacity:0;transform:scale(.8)}95%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:none}}
+#facts{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin:0;border-top:2px solid #2d5a62}#facts div{padding:16px 20px 20px}#facts div+div{border-left:2px solid #2d5a62}#facts dt{font-size:26px;color:#bfe3e6}#facts dd{margin:2px 0 0;font-size:34px;font-weight:600}
+/* A lifeline gets used: its orb flies to the middle, bursts, and leaves a stamp behind in the corner */
+#cast{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;display:none}#cast.go{display:block}#stage #cast.go~#vote:not(.hurry){opacity:0;transition:none}
+#cast>*{position:absolute;left:960px;top:330px}
+#cast .cdim{left:0;top:0;width:1920px;height:1080px;background:radial-gradient(circle 1100px at 960px 330px,rgba(3,8,10,.82),rgba(3,8,10,.55) 55%,rgba(3,8,10,.25));animation:cdim 2.9s both}
+@keyframes cdim{0%,100%{opacity:0}14%,80%{opacity:1}}
+#cast .crays{width:1300px;height:1300px;margin:-650px;opacity:0;-webkit-mask:radial-gradient(#000 8%,transparent 62%);mask:radial-gradient(#000 8%,transparent 62%);background:repeating-conic-gradient(var(--c) 0 5deg,transparent 9deg 21deg,var(--c) 24deg,transparent 27deg 40deg);animation:crays 2.2s .62s both}
+@keyframes crays{0%{opacity:0;transform:scale(.2)}30%{opacity:.4}70%{opacity:.3}100%{opacity:0;transform:scale(1.1) rotate(14deg)}}
+#cast .cglow{width:760px;height:760px;margin:-380px;background:radial-gradient(#fff,var(--c) 22%,transparent 66%);animation:cglow 2s .5s both ease-out}
+@keyframes cglow{0%{opacity:0;transform:scale(.2)}22%{opacity:.7;transform:scale(.85)}55%{opacity:.35}100%{opacity:0;transform:scale(1.1)}}
+#cast .cring{width:300px;height:300px;margin:-150px;border-radius:50%;border:4px solid var(--c);animation:cring 1.6s .62s cubic-bezier(.1,.7,.3,1) both}#cast .cring+.cring{border-width:2px;animation-duration:2.1s;animation-delay:.8s}
+@keyframes cring{0%{opacity:0;transform:scale(.3)}15%{opacity:.7}100%{opacity:0;transform:scale(4)}}
+#cast .corb{width:210px;height:210px;margin:-105px;background:center/contain no-repeat;animation:corb 2.6s both}
+@keyframes corb{0%{transform:translate(var(--fx),var(--fy)) scale(.37);animation-timing-function:cubic-bezier(.4,0,.2,1)}24%{transform:scale(1.04)}78%{transform:scale(1.1);opacity:1}100%{transform:scale(1.16);opacity:0}}
+#cast.mirror .corb{animation:corbm .64s both}@keyframes corbm{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}85%{transform:scale(1.04)}99%{opacity:1}100%{transform:scale(1.04);opacity:0}}
+#cast .cbit{animation:cbit var(--t) .62s cubic-bezier(.12,.7,.4,1) both}
+#cast.mirror .cbit{width:260px;height:260px;margin:-130px;background:center/contain no-repeat}
+#cast:not(.mirror) .cbit{width:46px;height:7px;margin:-3px -23px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--c) 60%,#fff)}
+@keyframes cbit{0%{opacity:0;transform:none}2%{opacity:1}60%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s))}}
+#cast .cword{left:0;top:505px;width:1920px;text-align:center;color:#fffaf0;text-shadow:0 4px 22px #000,0 0 4px #000;animation:cword 2.2s .68s both}
+#cast .cword b{display:block;font-size:104px;line-height:1.05;font-weight:600;text-transform:uppercase;letter-spacing:.02em}#cast .cword span{font-size:42px;font-weight:600;color:var(--c)}
+/* Waiting for the phone call: the same orb settles and stays. The dark eases off so the cameras stay visible. */
+#cast.leave{display:block;opacity:0;transition:opacity .6s}
+#cast.hold .cdim{animation:hdim 4s both}@keyframes hdim{0%{opacity:0}18%,55%{opacity:1}100%{opacity:.6}}
+#cast.hold .corb{animation:horb 1.5s both cubic-bezier(.3,.7,.3,1),hfloat 5s 1.5s infinite ease-in-out}@keyframes horb{0%{transform:translate(var(--fx),var(--fy)) scale(.37)}100%{transform:none}}@keyframes hfloat{50%{transform:translateY(-12px)}}
+#cast.hold .cglow{animation:hglow 5s .5s infinite both ease-in-out}@keyframes hglow{0%,100%{opacity:.16;transform:scale(.72)}50%{opacity:.34;transform:scale(.86)}}
+#cast.hold .crays{animation:hrays 90s .6s infinite linear,hin 2s .6s both}@keyframes hrays{to{rotate:360deg}}@keyframes hin{0%{opacity:0}100%{opacity:.16}}
+#cast.hold .cword{animation:hword 1s .7s both}@keyframes hword{0%{opacity:0;transform:translateY(16px)}100%{opacity:1;transform:none}}
+@keyframes cword{0%{opacity:0;transform:translateY(22px)}22%{opacity:1;transform:none}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+#orbs>div{position:relative}#orbs .used:not(.going)::after{content:'USED';position:absolute;left:50%;top:26px;width:122px;margin-left:-61px;font-size:33px;line-height:44px;font-weight:600;letter-spacing:.06em;color:#fffaf0;background:#a8321f;border:3px solid #fffaf0;rotate:-9deg;animation:stamp .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes stamp{0%{opacity:0;transform:scale(1.25)}100%{transform:none}}
+#orbs .going .ic{animation:none!important;opacity:0!important;transition:none}
+.mcast .ans.gone>div,.mcast .ans.gone>i::before{transition:opacity .35s 1.15s,transform .35s 1.15s!important}
+
+/* only in previews: a setting on the streaming PC must not change what viewers see */
+@media (prefers-reduced-motion:reduce){.preview *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style></head><body>
+<div id="stage">
+  <svg width="0" height="0"><defs><linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#a8712e"/></linearGradient><linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="1920" y1="0" y2="0"><stop offset="0" stop-color="#ffd58a" stop-opacity="0"/><stop offset=".2" stop-color="#ffd58a"/><stop offset=".8" stop-color="#ffd58a"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient></defs></svg>
+  <div id="cam"><svg viewBox="0 0 1920 1080" id="room">
+    <image href="orbs/studio.webp" width="1920" height="1080"/>
+    <g id="ghazzyfig">
+      <path d="M455 1080V420q0-90 90-90h270q90 0 90 90v660z" fill="#0a1214"/><path d="M485 1080V440q0-70 70-70h250q70 0 70 70v640z" fill="#142226"/>
+      <path d="M405 1080q0-330 180-390l95-30 95 30q180 60 180 390z" fill="#263d49"/><path d="M620 670h120v-90H620z" fill="#a9745a"/><path d="M610 668q70 80 140 0l12 28q-82 90-164 0z" fill="#1b2c35"/>
+      <path d="M570 440q0-150 110-150t110 150q0 170-110 190-110-20-110-190z" fill="#c48d70"/>
+      <path d="M560 440q-15-185 120-185t120 185q-15-80-50-95-70 25-140 0-35 15-50 95z" fill="#2a1d18"/>
+      <path d="M577 500q18 128 103 142 85-14 103-142-30 48-60 44-43-12-86 0-30 4-60-44z" fill="#2a1d18"/><path d="M650 566q30 16 60 0" stroke="#d9a58a" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <g fill="#171310"><ellipse cx="640" cy="455" rx="9" ry="10"/><ellipse cx="720" cy="455" rx="9" ry="10"/></g>
+      <path d="M556 450q-6-215 124-215t124 215" fill="none" stroke="#0a1214" stroke-width="22"/><rect x="535" y="420" width="42" height="100" rx="18" fill="#0a1214"/><rect x="783" y="420" width="42" height="100" rx="18" fill="#0a1214"/>
+    </g>
+    <g id="hostfig">
+      <path d="M1160 1080q0-420 150-470l90-28 90 28q160 50 160 470z" fill="#5a2430"/><path d="M1355 590l45 130 45-130-45-20z" fill="#efe9dc"/><path d="M1400 640l-16 26 16 130 16-130z" fill="#f08a3c"/>
+      <path d="M1360 590h80v-80h-80z" fill="#b98468"/><path d="M1305 370q0-140 95-140t95 140q0 150-95 172-95-22-95-172z" fill="#d6a487"/><path d="M1296 380q-20-180 104-180 130 0 106 180-10-85-60-100-80 20-110-5-30 25-40 105z" fill="#6b4630"/>
+      <g fill="#171310"><ellipse cx="1364" cy="385" rx="8" ry="10"/><ellipse cx="1434" cy="385" rx="8" ry="10"/></g><path d="M1366 460q34 34 68 0" stroke="#7d3a30" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M1180 960q-40-150 70-200l50 60-40 140z" fill="#6d2e3b"/><g transform="rotate(-9 1240 720)"><rect x="1160" y="610" width="150" height="205" rx="10" fill="#d9d6cc"/><rect x="1174" y="624" width="122" height="164" fill="#a9aba3"/><path d="M1186 645h98M1186 667h98M1186 689h70M1186 720h98M1186 742h84" stroke="#4c514e" stroke-width="6"/></g><circle cx="1262" cy="806" r="30" fill="#d6a487"/>
+      <rect x="1462" y="690" width="26" height="44" rx="8" fill="#0a1214"/>
+    </g>
+    <path d="M0 1080v-60h1100v60z" fill="#0a1214"/>
+  </svg></div>
+  <div id="shards"></div>
+  <div id="shade"></div>
+  <div id="burst"><svg viewBox="0 0 1920 1080" id="cracks"></svg><canvas id="light" width="960" height="540"></canvas>
+    <div id="emblem"><div class="sheen"></div><div class="spin s1"><img alt="" src="orbs/mirror.webp" style="left:644.5px;top:406.3px;width:65px;height:65px;rotate:-3deg"><img alt="" src="orbs/divine.webp" style="left:633.2px;top:518.5px;width:67px;height:67px;rotate:-10deg"><img alt="" src="orbs/exalted.webp" style="left:575.1px;top:579.1px;width:68px;height:68px;rotate:-4deg"><img alt="" src="orbs/mirror.webp" style="left:504.7px;top:641.3px;width:64px;height:64px;rotate:-12deg"><img alt="" src="orbs/divine2.webp" style="left:392.8px;top:654.9px;width:68px;height:68px;rotate:-8deg"><img alt="" src="orbs/exalted2.webp" style="left:299.6px;top:616.9px;width:63px;height:63px;rotate:-13deg"><img alt="" src="orbs/mirror.webp" style="left:226.5px;top:551.8px;width:70px;height:70px;rotate:-6deg"><img alt="" src="orbs/divine.webp" style="left:187.6px;top:472.3px;width:68px;height:68px;rotate:-10deg"><img alt="" src="orbs/exalted.webp" style="left:181.9px;top:357.0px;width:70px;height:70px;rotate:-8deg"><img alt="" src="orbs/mirror.webp" style="left:233.3px;top:268.6px;width:69px;height:69px;rotate:-7deg"><img alt="" src="orbs/divine2.webp" style="left:301.3px;top:223.8px;width:65px;height:65px;rotate:-4deg"><img alt="" src="orbs/exalted2.webp" style="left:383.5px;top:182.0px;width:65px;height:65px;rotate:-9deg"><img alt="" src="orbs/mirror.webp" style="left:484.9px;top:188.2px;width:70px;height:70px;rotate:-2deg"><img alt="" src="orbs/divine.webp" style="left:573.5px;top:244.8px;width:64px;height:64px;rotate:1deg"><img alt="" src="orbs/exalted.webp" style="left:630.0px;top:322.1px;width:67px;height:67px;rotate:13deg"></div><div class="spin s2"><img alt="" src="orbs/mirror.webp" style="left:559.7px;top:469.9px;width:61px;height:61px;rotate:7deg"><img alt="" src="orbs/divine2.webp" style="left:494.6px;top:547.0px;width:67px;height:67px;rotate:-3deg"><img alt="" src="orbs/exalted2.webp" style="left:391.9px;top:572.1px;width:60px;height:60px;rotate:6deg"><img alt="" src="orbs/mirror.webp" style="left:299.5px;top:521.9px;width:66px;height:66px;rotate:-11deg"><img alt="" src="orbs/divine.webp" style="left:275.1px;top:417.3px;width:61px;height:61px;rotate:-5deg"><img alt="" src="orbs/exalted.webp" style="left:294.9px;top:323.4px;width:64px;height:64px;rotate:15deg"><img alt="" src="orbs/mirror.webp" style="left:392.6px;top:275.4px;width:62px;height:62px;rotate:8deg"><img alt="" src="orbs/divine2.webp" style="left:501.7px;top:282.4px;width:59px;height:59px;rotate:-13deg"><img alt="" src="orbs/exalted2.webp" style="left:559.8px;top:365.5px;width:57px;height:57px;rotate:6deg"></div><svg class="ticks" viewBox="0 0 900 900"><g stroke="#ffd58a" stroke-width="3"><line x1="750.0" y1="450.0" x2="726.0" y2="450.0"/><line x1="748.9" y1="476.1" x2="736.9" y2="475.1"/><line x1="745.4" y1="502.1" x2="733.6" y2="500.0"/><line x1="739.8" y1="527.6" x2="728.2" y2="524.5"/><line x1="731.9" y1="552.6" x2="720.6" y2="548.5"/><line x1="721.9" y1="576.8" x2="711.0" y2="571.7"/><line x1="709.8" y1="600.0" x2="689.0" y2="588.0"/><line x1="695.7" y1="622.1" x2="685.9" y2="615.2"/><line x1="679.8" y1="642.8" x2="670.6" y2="635.1"/><line x1="662.1" y1="662.1" x2="653.6" y2="653.6"/><line x1="642.8" y1="679.8" x2="635.1" y2="670.6"/><line x1="622.1" y1="695.7" x2="615.2" y2="685.9"/><line x1="600.0" y1="709.8" x2="588.0" y2="689.0"/><line x1="576.8" y1="721.9" x2="571.7" y2="711.0"/><line x1="552.6" y1="731.9" x2="548.5" y2="720.6"/><line x1="527.6" y1="739.8" x2="524.5" y2="728.2"/><line x1="502.1" y1="745.4" x2="500.0" y2="733.6"/><line x1="476.1" y1="748.9" x2="475.1" y2="736.9"/><line x1="450.0" y1="750.0" x2="450.0" y2="726.0"/><line x1="423.9" y1="748.9" x2="424.9" y2="736.9"/><line x1="397.9" y1="745.4" x2="400.0" y2="733.6"/><line x1="372.4" y1="739.8" x2="375.5" y2="728.2"/><line x1="347.4" y1="731.9" x2="351.5" y2="720.6"/><line x1="323.2" y1="721.9" x2="328.3" y2="711.0"/><line x1="300.0" y1="709.8" x2="312.0" y2="689.0"/><line x1="277.9" y1="695.7" x2="284.8" y2="685.9"/><line x1="257.2" y1="679.8" x2="264.9" y2="670.6"/><line x1="237.9" y1="662.1" x2="246.4" y2="653.6"/><line x1="220.2" y1="642.8" x2="229.4" y2="635.1"/><line x1="204.3" y1="622.1" x2="214.1" y2="615.2"/><line x1="190.2" y1="600.0" x2="211.0" y2="588.0"/><line x1="178.1" y1="576.8" x2="189.0" y2="571.7"/><line x1="168.1" y1="552.6" x2="179.4" y2="548.5"/><line x1="160.2" y1="527.6" x2="171.8" y2="524.5"/><line x1="154.6" y1="502.1" x2="166.4" y2="500.0"/><line x1="151.1" y1="476.1" x2="163.1" y2="475.1"/><line x1="150.0" y1="450.0" x2="174.0" y2="450.0"/><line x1="151.1" y1="423.9" x2="163.1" y2="424.9"/><line x1="154.6" y1="397.9" x2="166.4" y2="400.0"/><line x1="160.2" y1="372.4" x2="171.8" y2="375.5"/><line x1="168.1" y1="347.4" x2="179.4" y2="351.5"/><line x1="178.1" y1="323.2" x2="189.0" y2="328.3"/><line x1="190.2" y1="300.0" x2="211.0" y2="312.0"/><line x1="204.3" y1="277.9" x2="214.1" y2="284.8"/><line x1="220.2" y1="257.2" x2="229.4" y2="264.9"/><line x1="237.9" y1="237.9" x2="246.4" y2="246.4"/><line x1="257.2" y1="220.2" x2="264.9" y2="229.4"/><line x1="277.9" y1="204.3" x2="284.8" y2="214.1"/><line x1="300.0" y1="190.2" x2="312.0" y2="211.0"/><line x1="323.2" y1="178.1" x2="328.3" y2="189.0"/><line x1="347.4" y1="168.1" x2="351.5" y2="179.4"/><line x1="372.4" y1="160.2" x2="375.5" y2="171.8"/><line x1="397.9" y1="154.6" x2="400.0" y2="166.4"/><line x1="423.9" y1="151.1" x2="424.9" y2="163.1"/><line x1="450.0" y1="150.0" x2="450.0" y2="174.0"/><line x1="476.1" y1="151.1" x2="475.1" y2="163.1"/><line x1="502.1" y1="154.6" x2="500.0" y2="166.4"/><line x1="527.6" y1="160.2" x2="524.5" y2="171.8"/><line x1="552.6" y1="168.1" x2="548.5" y2="179.4"/><line x1="576.8" y1="178.1" x2="571.7" y2="189.0"/><line x1="600.0" y1="190.2" x2="588.0" y2="211.0"/><line x1="622.1" y1="204.3" x2="615.2" y2="214.1"/><line x1="642.8" y1="220.2" x2="635.1" y2="229.4"/><line x1="662.1" y1="237.9" x2="653.6" y2="246.4"/><line x1="679.8" y1="257.2" x2="670.6" y2="264.9"/><line x1="695.7" y1="277.9" x2="685.9" y2="284.8"/><line x1="709.8" y1="300.0" x2="689.0" y2="312.0"/><line x1="721.9" y1="323.2" x2="711.0" y2="328.3"/><line x1="731.9" y1="347.4" x2="720.6" y2="351.5"/><line x1="739.8" y1="372.4" x2="728.2" y2="375.5"/><line x1="745.4" y1="397.9" x2="733.6" y2="400.0"/><line x1="748.9" y1="423.9" x2="736.9" y2="424.9"/></g></svg>
+      <svg viewBox="0 0 900 900"><defs><path id="arc" d="M104 450A346 346 0 0 1 796 450"/><path id="arc2" d="M69 450A381 381 0 0 0 831 450"/></defs>
+        <g fill="none"><circle cx="450" cy="450" r="425" stroke="url(#au)" stroke-width="12"/><circle cx="450" cy="450" r="408" stroke="#ffd58a" stroke-width="2" opacity=".5"/><circle cx="450" cy="450" r="314" stroke="url(#au)" stroke-width="4"/></g>
+        <text id="ktext" text-anchor="middle"><textPath id="kicker" href="#arc" startOffset="50%"></textPath></text><text id="ktext2" text-anchor="middle"><textPath id="kicker2" href="#arc2" startOffset="50%"></textPath></text></svg></div>
+    <svg id="plate" viewBox="0 0 1920 1080"><line x1="0" x2="1920" y1="540" y2="540" stroke="url(#fade)" stroke-width="3"/><polygon points="400,436 1520,436 1590,540 1520,644 400,644 330,540" fill="#0b2329" stroke="url(#au)" stroke-width="7"/></svg>
+    <h1><span id="title"></span></h1></div>
+  <div id="ladder"><ol id="lad"></ol></div>
+  <div id="orbs"><div data-l="mirror"><span class="ic"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="40" rx="27" ry="35" fill="#54777b"/><ellipse cx="40" cy="40" rx="20" ry="28" fill="#bfe3e6"/><path d="M29 52L49 20M38 60L56 32" stroke="#fff" stroke-width="5"/></svg><img alt="" src="orbs/mirror.webp" onload="this.parentNode.classList.add('real')"></span>50/50</div><div data-l="exalted"><span class="ic"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="#8a5a22"/><circle cx="40" cy="40" r="26" fill="#d99a45"/><path d="M40 16l8 16 17 2-13 12 4 18-16-9-16 9 4-18-13-12 17-2z" fill="#f8d58e"/></svg><img alt="" src="orbs/exalted.webp" onload="this.parentNode.classList.add('real')"></span>Ask chat</div><div data-l="divine"><span class="ic"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="#8c8064"/><circle cx="40" cy="40" r="25" fill="#efe3bd"/><path d="M40 7v66" stroke="#8c8064" stroke-width="5"/><circle cx="40" cy="40" r="9" fill="#8c8064"/></svg><img alt="" src="orbs/divine.webp" onload="this.parentNode.classList.add('real')"></span>Phone a friend</div></div>
+  <div id="rungs"></div>
+  <div id="cast"></div>
+  <div id="vote"><span id="ttext"></span><b id="clock"></b></div>
+  <div id="qa"><div class="bar" style="top:69px"></div><div class="bar" style="top:206px"></div><div class="bar" style="top:310px"></div>
+    <div class="hex" id="question"><i></i><div></div></div></div>
+  <div id="picbg"></div><div id="pic"><img alt=""></div>
+  <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
+</div>
+<script src="sound.js?v=6b1f6b9070"></script>
+<script>
+// See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
+const $=(id)=>document.getElementById(id),st=$('stage');
+const params=new URLSearchParams(location.search);if(params.has('preview')){document.documentElement.className='preview';if(top===self&&!params.has('draft'))location.replace('watch.html')}
+// Previews start silent, so a laptop in the room never plays over the stream.
+let sound=!params.has('preview');Sounds.set(sound);if(sound)Sounds.get('title');function setSound(on){sound=on;Sounds.set(on);if(on)Sounds.prepare();const v=document.querySelector('#burst video');if(v)v.muted=!on}
+let s=null,offset=0,lastTick=null;
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`}
+addEventListener('resize',fit);fit();
+function fitTitle(){const e=$('title');e.style.fontSize='160px';const w=e.offsetWidth;if(w>1080)e.style.fontSize=Math.floor(160*1080/w)+'px'}
+// All weights are fetched at once, so no text ever changes shape on air.
+Promise.all([400,500,600,700,800].map(w=>document.fonts.load(w+' 40px Kanit'))).then(fitTitle).catch(()=>{});
+const el=(tag,parent,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
+const boxes=[[130,161],[990,161],[130,265],[990,265]].map(([x,y],i)=>{const d=el('div',$('qa'));d.className='hex ans';d.style.cssText=`left:${x}px;top:${y}px;--d:${i*110}ms;--from:${i%2?70:-70}px`;
+  const fill=el('i',d),row=el('div',d);el('em',row,'ABCD'[i]);return{d,fill,t:el('span',row,''),pc:el('strong',row,'')}});
+// Broken mirror: strands, the pieces between them, and light that runs along the strands.
+{const strands=[];for(let i=0;i<22;i++){const a=i/22*6.28+Math.random()*.16;let x=960,y=540;const pts=[[x,y]];for(let k=0;k<7;k++){const l=130+Math.random()*90,b=a+(Math.random()-.5)*.55;x+=Math.cos(b)*l;y+=Math.sin(b)*l;pts.push([x|0,y|0])}strands.push(pts)}
+const line=p=>'M'+p.map(q=>q.join(' ')).join('L');
+$('cracks').innerHTML='<g>'+strands.map((p,i)=>{const far=q=>{const [x,y]=q[7];return[...q,[960+(x-960)*2|0,540+(y-540)*2|0]]};return`<path class="pane" style="--o:${[0,.36,.1,.46,.03,.26,.14][i%7]}" d="${line([...far(p),...far(strands[(i+1)%22]).reverse()])}Z"/>`}).join('')+strands.map(p=>`<path pathLength="1" style="stroke-width:${(1.1+Math.random()*1.5).toFixed(1)};opacity:${(.72+Math.random()*.28).toFixed(2)}" d="${line(p)}"/>`).join('')
++'</g>';
+  const g=$('light').getContext('2d');g.scale(.5,.5);g.lineCap='round';
+  const facets=strands.flatMap((p,i)=>{if(i%3)return [];const q=[...p,...[...strands[(i+1)%22]].reverse()],xs=q.map(a=>a[0]),ys=q.map(a=>a[1]),f=g.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys));f.addColorStop(0,'rgba(223,246,255,0)');f.addColorStop(.5,'rgba(223,246,255,1)');f.addColorStop(1,'rgba(143,198,230,0)');return [{path:new Path2D(line(q)+'Z'),f,t:8+Math.random()*5,dl:.8+Math.random()*6}]});
+  const glints=strands.filter((_,i)=>i%4===1).map(p=>{const at=[0];for(let k=1;k<p.length;k++)at.push(at[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));return{p,at,t:7+Math.random()*4,dl:.7+Math.random()*4}});
+  // The bit of a strand between two distances from the middle.
+  const piece=({p,at},a,b)=>{g.beginPath();let on=false;for(let k=1;k<p.length;k++){const A=Math.max(a,at[k-1]),B=Math.min(b,at[k]);if(A>=B)continue;const pt=d=>{const f=(d-at[k-1])/(at[k]-at[k-1]);return[p[k-1][0]+(p[k][0]-p[k-1][0])*f,p[k-1][1]+(p[k][1]-p[k-1][1])*f]};if(!on)g.moveTo(...pt(A));on=true;g.lineTo(...pt(B))}g.stroke()};
+  let began=0,last=0;
+  const draw=now=>{requestAnimationFrame(draw);if(!st.classList.contains('burst')||!st.classList.contains('on')){began=0;return}
+    if(now-last<30)return;last=now;began||=now;const t=(now-began)/1000;g.clearRect(0,0,1920,1080);
+    for(const f of facets){const u=t<f.dl?0:(t-f.dl)%f.t/f.t,a=u<.35?0:u<.67?(u-.35)/.32:(1-u)/.33;if(a<=0)continue;g.globalAlpha=a*a*(3-2*a)*.16;g.fillStyle=f.f;g.fill(f.path)}
+    g.strokeStyle='#d8f3ff';g.lineWidth=2.8;
+    for(const l of glints){const u=t<l.dl?1:(t-l.dl)%l.t/l.t;if(u>=.7)continue;const full=l.at[l.at.length-1],d=(u/.7)**1.6;g.globalAlpha=u<.15?u/.15*.7:u<.55?.7-(u-.15)/4:.6*(.7-u)/.15;piece(l,d*full,(d+.07)*full)}};
+  requestAnimationFrame(draw);
+  // The orbs get their gold tone once, not on every frame.
+  const toned={};document.querySelectorAll('.spin img').forEach(i=>{const src=i.src;i.style.visibility='hidden';(toned[src]??=new Promise(ok=>{const m=new Image();m.onload=()=>{const c=document.createElement('canvas');c.width=m.naturalWidth;c.height=m.naturalHeight;const x=c.getContext('2d');x.filter='grayscale(1) brightness(1.25) sepia(1) saturate(1.9) hue-rotate(-8deg)';x.drawImage(m,0,0);ok(c.toDataURL())};m.onerror=()=>ok(src);m.src=src})).then(u=>{i.src=u;i.style.visibility=''})})}
+// Thin gold edge on each box.
+const NS='http://www.w3.org/2000/svg';
+function edge(x,y,w,h,c,r){const m=h/2,v=document.createElementNS(NS,'svg');v.setAttribute('class','fr');v.setAttribute('width',w);v.setAttribute('height',h);v.style.cssText=`left:${x}px;top:${y}px`;
+  v.innerHTML=`<path d="M${c} 0H${w-c}L${w} ${m}L${w-c} ${h}H${c}L0 ${m}Z" fill="none" stroke="url(#au)" stroke-width="${r?6:2.5}" opacity="${r?1:.7}"/>`;$('qa').append(v)}
+edge(130,0,1660,140,52,15);for(const [x,y] of [[130,161],[990,161],[130,265],[990,265]]){}
+// Phone a friend is used, but the call is not live yet.
+const calling=(n)=>Boolean(n&&n.phase==='options'&&n.call&&!n.call.endsAt);
+// Which music belongs to what is on screen. Asking again for what already plays does nothing.
+function score(now){
+  if(s.quiet)return Sounds.music(null);const low=s.hidden||s.phase==='camera'||s.phase==='talk'||calling(s); // only the cameras: people are talking
+  const level='think'+(s.q<4?1:s.q<7?2:3),running=(s.call&&now<s.call.endsAt)||(s.vote&&now<s.vote.closesAt)||(s.hurry&&now<s.hurry.endsAt);
+  Sounds.music({intro:s.introVideo?null:'title',camera:'title',ladder:level,talk:level,picture:level,question:level,options:running?'clock':level,locked:'lock',ended:s.outcome?.kind==='won'?'win':null}[s.phase]??null,{fade:low?2.5:s.phase==='revealed'?.15:.8,level:!low?1:['intro','camera','ended'].includes(s.phase)?.25:.5});
+}
+document.querySelectorAll('#orbs>div').forEach((e,i)=>e.style.setProperty('--i',i));
+for(let i=0;i<44;i++)el('i',$('shards')).style.cssText=`left:${Math.random()*100}%;--t:${2.6+Math.random()*2.4}s;--dl:${.4+Math.random()*2}s;--spin:${Math.random()*1400-700}deg;--col:${['#ffd58a','#f79a35','#cfe9ec','#fff6de'][i%4]}`;
+// Percentages count up instead of jumping.
+const shown=[0,0,0,0];let aim=[null,null,null,null];
+setInterval(()=>boxes.forEach((b,i)=>{if(aim[i]===null){shown[i]=0;if(b.pc.textContent)b.pc.textContent='';return}const gap=aim[i]-shown[i];shown[i]+=Math.sign(gap)*Math.min(Math.abs(gap),Math.max(1,Math.ceil(Math.abs(gap)/9)));const t=shown[i]+'%';if(b.pc.textContent!==t)b.pc.textContent=t}),40);
+// Fullscreen the picture is as big as fits. Parked, it sits at the left end of the question box.
+const pic=$('pic'),pimg=pic.firstElementChild;let keep=null;
+pimg.onload=()=>{const r=pimg.naturalWidth/pimg.naturalHeight,k=Math.min(1920/r,1080),w=k*r,h=k,z=Math.min(230/w,112/h);
+  pic.style.cssText=`width:${w}px;height:${h}px;left:${(1920-w)/2}px;top:${(1080-h)/2}px;--dock:translate(${305-960}px,${770-540}px) scale(${z})`;
+  const no=r>3.6||r<.45;pic.classList.toggle('nofit',no);void pic.offsetWidth;pic.classList.add('ready');if(s)picture(s)};
+pimg.onerror=()=>{pic.classList.remove('ready');if(s)picture(s)};
+function picture(n){
+  if(n.preload&&keep?.dataset.f!==n.preload){keep=new Image();keep.dataset.f=n.preload;keep.src='/media/'+encodeURIComponent(n.preload)}
+  if(n.image&&pic.dataset.f!==n.image){pic.dataset.f=n.image;pic.className='';pimg.src='/media/'+encodeURIComponent(n.image)}
+  const ok=Boolean(n.image)&&pic.classList.contains('ready'),big=ok&&n.big;
+  st.classList.toggle('big',big);st.classList.toggle('thumb',ok&&!n.big);
+  if(big)pic.classList.remove('docked');else if(ok)pic.classList.add('docked');
+  const beside=ok&&!pic.classList.contains('nofit');
+  if(n.question){const l=n.question.length;$('question').className='hex'+(l>(beside?95:130)?' xl':l>(beside?38:60)?' long':'')+(beside?' withpic':'')}
+}
+let boardKey='';
+// Checkpoint symbol: a flame inside a broken ring.
+const mark='<svg viewBox="0 0 24 24"><path d="M8 3.2A9.5 9.5 0 0 0 8 20.8M16 3.2A9.5 9.5 0 0 1 16 20.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 4c1 4 4 5.500 4 9a4 4 0 0 1-8 0c0-3.500 3-5 4-9z" fill="currentColor"/></svg>';
+function render(n){
+  const p=s;s=n;offset=n.now-Date.now();const reveal=n.phase==='revealed',right=reveal&&n.answer===n.selected;
+  const cls=['full','host',{intro:'burst',ladder:'ladder',question:'q',options:'q open',locked:'q open locked',revealed:'q open right',ended:'ended'}[n.phase]||''];if(n.outcome?.kind==='won')cls.push('won');
+  if(!n.hidden&&n.phase!=='idle')cls.push('on');for(const c of ['timer','big','thumb','mcast'])if(st.classList.contains(c))cls.push(c);st.className=cls.join(' ');
+  if($('title').textContent!==n.title){$('title').textContent=n.title;fitTitle()}
+  if($('kicker').textContent!==n.kicker){$('kicker').textContent=$('kicker2').textContent=n.kicker;$('ktext').style.fontSize=$('ktext2').style.fontSize=Math.min(54,Math.floor(1250/Math.max(1,n.kicker.length)))+'px'}
+  let vid=$('burst').querySelector('video');
+  if(vid&&vid.dataset.f!==n.introVideo){vid.remove();vid=null}
+  if(n.introVideo&&!vid){vid=el('video',$('burst'));vid.dataset.f=n.introVideo;vid.muted=!sound;vid.src='/media/'+encodeURIComponent(n.introVideo);vid.preload='auto'}
+  if(vid&&p?.phase!==n.phase){if(n.phase==='intro'){vid.currentTime=0;vid.play().catch(()=>{})}else vid.pause()}
+  // Rebuilt only when it changed, so its animation never replays by accident.
+  const key=JSON.stringify([n.ladder,n.q,reveal,right]);if(key!==boardKey){boardKey=key;$('rungs').replaceChildren();$('lad').replaceChildren();
+  n.ladder.forEach((r,i)=>{const now=i===n.q,done=i<n.q;
+    el('div',$('rungs'),i+1).className=(r.safe?'rsafe ':'')+(done?'rdone':now?'rnow'+(reveal?right?' hit':' miss':''):'');
+    const li=el('li',$('lad'));el('b',li,'Question '+(i+1));li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
+  // Only when it happens in front of us, not after a reload or an undo.
+  const spent=p&&p.rev!==n.rev&&!n.hidden&&n.phase==='options'?Object.keys(n.used).find(k=>n.used[k]&&!p.used[k]):null;
+  const wait=calling(n)&&!n.hidden,up=$('cast').classList;
+  if(spent)cast(spent,spent==='divine'&&wait);else if(wait){if(!up.contains('go'))cast('divine',true)}else if(up.contains('hold')&&!n.hidden&&n.phase==='options'&&n.used.divine)leaveCast();else if(n.hidden||n.phase!=='options'||Object.keys(n.used).some(k=>p?.used[k]&&!n.used[k]))endCast();
+  document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('used',n.used[e.dataset.l]));
+  if(n.question){$('question').lastElementChild.textContent=n.question}
+  picture(n);
+  boxes.forEach((b,i)=>{const sel=n.selected===i,gone=n.removed.includes(i);if(n.options)b.t.textContent=n.options[i];
+    b.d.className='hex ans'+((n.options?.[i].length??0)>22?' long':'')+(gone?' gone':'')+(sel&&n.phase==='options'?' sel':'')+(sel&&n.phase==='locked'?' pick':'')+(reveal&&n.answer===i?' good':reveal&&sel?' bad':'');
+    const show=n.vote&&!gone;b.fill.style.setProperty('--w',show?n.vote.percent[i]+'%':'0%');aim[i]=show?n.vote.percent[i]:null});
+  if(n.outcome)recap(n);
+  if(p&&p.rev!==n.rev&&!n.hidden){
+    if(spent)Sounds.hit(spent);
+    else if(p.phase!==n.phase){const h={camera:'cameras',ladder:'board',picture:'question',question:p.phase==='picture'?null:'question',options:'answers',locked:'locked',revealed:right?(n.ladder[n.q]?.safe?'checkpoint':'right'):'wrong',ended:n.outcome?.kind==='walked'?'walk':null}[n.phase];if(h)Sounds.hit(h)}}
+  clock();
+}
+// The end screen: what he takes home, and how far he got.
+// The moment a lifeline is spent. About three seconds, and the clock beside it keeps running.
+let castEnd=0;
+function endCast(){clearTimeout(castEnd);$('cast').className='';$('cast').replaceChildren();st.classList.remove('mcast');document.querySelectorAll('.going').forEach(e=>e.classList.remove('going'))}
+// The call is live: the orb makes way for the clock.
+function leaveCast(){$('cast').classList.remove('go');$('cast').classList.add('leave');castEnd=setTimeout(endCast,700)}
+function cast(k,hold){
+  endCast();const c=$('cast'),slot=document.querySelector('[data-l='+k+']'),ic=slot.querySelector('.ic'),pic='url("'+slot.querySelector('img').src+'")';
+  let x=ic.offsetWidth/2,y=ic.offsetHeight/2;for(let e=ic;e&&e!==st;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}
+  c.style.setProperty('--fx',x-960+'px');c.style.setProperty('--fy',y-330+'px');c.style.setProperty('--c',{mirror:'#9fe6ee',exalted:'#ffc04d',divine:'#ffe9a8'}[k]);
+  for(const n of ['cdim','crays','cglow','cring','cring'])el('div',c).className=n;
+  const count=k==='mirror'?16:34;
+  for(let i=0;i<count;i++){const b=el('div',c),a=(i+(k==='mirror'?.5:Math.random()))/count*Math.PI*2,far=k==='mirror'?300+Math.random()*330:300+Math.random()*420;b.className='cbit';
+    if(k==='mirror'){const p=(q,d)=>(50+Math.cos(q)*d)+'% '+(50+Math.sin(q)*d)+'%',w=Math.PI/count,inner=i%2?0:14;b.style.backgroundImage=pic;b.style.clipPath='polygon('+[p(a-w,inner),p(a-w,60),p(a+w,60),p(a+w,inner+6)].join(',')+')'}
+    for(const [n,v] of [['--x',(k==='mirror'?Math.cos(a)*far:far)+'px'],['--y',(k==='mirror'?Math.sin(a)*far+180:0)+'px'],['--r',k==='mirror'?(Math.random()-.5)*110+'deg':'0deg'],['--s',k==='mirror'?1.15:1],['--t',1.5+Math.random()*.8+'s']])b.style.setProperty(n,v);
+    if(k!=='mirror')b.style.rotate=a+'rad'}
+  const orb=el('div',c);orb.className='corb';orb.style.backgroundImage=pic;
+  const w=el('div',c);w.className='cword';el('b',w,LIFE[k]);el('span',w,hold?'Finding someone to call':'Lifeline used');
+  slot.classList.add('going');if(k==='mirror')st.classList.add('mcast');c.className=k+' go'+(hold?' hold':'');void c.offsetWidth;if(!hold)castEnd=setTimeout(()=>{endCast();if(calling(s)&&!s.hidden)cast('divine',true)},2950);
+}
+const LIFE={mirror:'50/50',exalted:'Ask chat',divine:'Phone a friend'};
+function recap(n){
+  const {kind,rung}=n.outcome,all=n.ladder.length,right=kind==='won'?all:n.q,prize=n.ladder[rung-1],[label,big,extra]=$('won').children;
+  $('endh').textContent={won:'MIRRORNAIRE!!',lost:'Wrong answer',walked:'He walks away'}[kind];
+  label.textContent=!prize?'Ghazzy takes home':kind==='lost'?'Back to checkpoint '+rung+', Ghazzy keeps':'Ghazzy takes home';
+  big.textContent=prize?prize.label:'Nothing';big.classList.toggle('long',big.textContent.length>20);
+  extra.textContent=n.ladder.slice(0,rung).map(x=>x.unlock).filter(Boolean).join('\n');
+  const used=Object.keys(LIFE).filter(k=>n.used[k]).map(k=>LIFE[k]);
+  $('facts').replaceChildren();
+  for(const [k,v] of [[kind==='lost'?'Lost on':kind==='won'?'Finished on':'Stopped at','Question '+(kind==='won'?all:n.q+1)],['Right answers',right+' of '+all],['Lifelines used',used.length===3?'All three':used.join(', ')||'None']]){const d=el('div',$('facts'));el('dt',d,k);el('dd',d,v)}
+}
+// "until" is a time, so a tag leaves without another message.
+// Kikis stands on the right, GhazzyTV on the left.
+const tags=['tag r','tag'].map(side=>{const d=el('div',st);d.className=side;d.style.top='790px';d.innerHTML='<svg viewBox="0 0 640 150"><path d="M-10 3H585L637 75L585 147H-10Z" fill="#0b2329" stroke="url(#au)" stroke-width="5"/><path d="M46 28V122" stroke="url(#au)" stroke-width="8"/></svg>';return{d,name:el('b',d),role:el('span',d)}});
+function opening(now){
+  tags.forEach((t,i)=>{const n=s.tags?.[i];if(n){t.name.textContent=n.name;t.role.textContent=n.role}t.d.classList.toggle('up',Boolean(n&&(s.phase==='camera'||s.phase==='talk')&&n.until>now))});
+}
+function clock(){if(!s)return;opening(Date.now()+offset);score(Date.now()+offset);const now=Date.now()+offset,v=s.vote,c=s.call;let left=null,text='',closed=false,hurry=false;
+  if(s.phase==='options'){if(c&&now<c.endsAt){left=c.endsAt-now;text='Phone a friend'}
+    else if(v&&now<v.endsAt){left=v.endsAt-now;text='Chat, type A,\u00a0B,\u00a0C\u00a0or\u00a0D'}
+    else if(v&&now<v.closesAt){closed=true;text='Last votes coming in'}
+    else if(s.hurry&&now<s.hurry.endsAt){left=s.hurry.endsAt-now;text='Hurry up!';hurry=true}
+    else if(s.hurry&&now<s.hurry.endsAt+5000){closed=true;text='Time’s up!';hurry=true}}
+  const on=left!==null||closed;st.classList.toggle('timer',on);if(on){$('ttext').textContent=text;$('vote').classList.toggle('closed',closed);$('vote').classList.toggle('hurry',hurry);$('clock').textContent=closed?'':Math.ceil(left/1000)}
+  const sec=left===null?null:Math.ceil(left/1000);if(sec!==lastTick){$('clock').classList.remove('hot');if(sec&&sec<=5){void $('clock').offsetWidth;$('clock').classList.add('hot');if(!s.hidden)Sounds.hit('tick')}}lastTick=sec}
+setInterval(clock,100);
+// The editor feeds a draft into this page. Otherwise it follows the live show.
+if(new URLSearchParams(location.search).has('draft')){addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.draft)render(e.data.draft)});parent.postMessage('draft-ready',location.origin)}
+// Reconnects by itself. While disconnected the last picture stays up.
+render({now:Date.now(),rev:1,phase:'intro',hidden:false,quiet:false,q:0,title:'Mirrornaire?',kicker:'Who wants to be a',introVideo:'',ladder:[],cleared:0,image:null,big:false,preload:null,selected:null,removed:[],used:{},vote:null,call:null,hurry:null,outcome:null,tags:[],answer:null});
+// OBS puts this on stream behind the TV turn-off: the song starts from its beginning once the dark clears, and repeats until this leaves.
+addEventListener('obsSourceActiveChanged',e=>{clearTimeout(window.again);if(e.detail?.active){Sounds.set(false);window.again=setTimeout(()=>Sounds.set(true),3700)}});
+</script></body></html>
