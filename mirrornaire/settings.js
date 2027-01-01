@@ -2,7 +2,8 @@
 const IMAGE = /^[\w][\w .()-]*\.(png|jpe?g|webp)$/i;
 const VIDEO = /^[\w][\w .()-]*\.(webm|mp4)$/i;
 const MAX_QUESTIONS = 10; // what fits on screen
-const PIECES = ['tape', 'earL', 'earR', 'nose', 'legL', 'legR', 'armL', 'armR', 'rope'];
+// The last three are from older lists and backups: every page turns them into the new pegs (Tied.upgrade).
+const PIECES = ['tape', 'browL', 'browR', 'cheek', 'legL', 'legR', 'armL', 'armR', 'rope', 'earL', 'earR', 'nose'];
 
 function clean(input) {
   const text = (v, max, name, needed) => {

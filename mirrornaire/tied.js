@@ -4,9 +4,9 @@ window.Tied = (() => {
   // label: on the board (20 characters at most). free: when it comes off. how: for the host. view: what the small picture shows (centre x, y, size).
   const PIECES = {
     tape: { name: 'Duct tape on mouth', label: 'Duct tape off', free: 'He can talk again!', how: 'Pull the tape off his mouth', view: [214, 158, 150] },
-    earL: { name: 'Peg on left ear', label: 'Left ear free', free: 'Left ear peg is off!', how: 'Take the peg off his left ear', view: [262, 112, 170] },
-    earR: { name: 'Peg on right ear', label: 'Right ear free', free: 'Right ear peg is off!', how: 'Take the peg off his right ear', view: [138, 112, 170] },
-    nose: { name: 'Peg on nose', label: 'Nose peg off', free: 'Nose peg is off!', how: 'Take the peg off his nose', view: [226, 128, 180] },
+    browL: { name: 'Peg on left eyebrow', label: 'Left eyebrow free', free: 'Left eyebrow peg is off!', how: 'Take the peg off his left eyebrow', view: [240, 84, 170] },
+    browR: { name: 'Peg on right eyebrow', label: 'Right eyebrow free', free: 'Right eyebrow peg is off!', how: 'Take the peg off his right eyebrow', view: [150, 84, 170] },
+    cheek: { name: 'Peg on cheek', label: 'Cheek peg off', free: 'Cheek peg is off!', how: 'Take the peg off his cheek', view: [246, 128, 170] },
     legL: { name: 'Left leg', label: 'Left leg free', free: 'Left leg is free!', how: 'Untie his left leg', view: [256, 500, 170] },
     legR: { name: 'Right leg', label: 'Right leg free', free: 'Right leg is free!', how: 'Untie his right leg', view: [144, 500, 170] },
     armR: { name: 'Right arm', label: 'Right arm free', free: 'Right arm is free!', how: 'Untie his right arm', view: [100, 365, 170] },
@@ -23,9 +23,9 @@ window.Tied = (() => {
   const peg = (x, y, turn) => `<g transform="translate(${x} ${y}) rotate(${turn})"><g fill="#f3c988" stroke="#5d3d1a" stroke-width="4" stroke-linejoin="round"><path d="M-14 -2L-8 -13L62 -20V-5z"/><path d="M-14 2L-8 13L62 20V5z"/></g><rect x="16" y="-18" width="9" height="36" rx="3" fill="#e6eef0" stroke="#4d5a5e" stroke-width="3"/></g>`;
   const DRAW = {
     tape: '<g transform="translate(20 -2) rotate(-2 200 170)"><path d="M150 153l6 6-6 6 6 6-6 6 6 8h88l6-7-6-6 6-6-6-6 6-7z" fill="#c9d3d6" stroke="#4d5a5e" stroke-width="4" stroke-linejoin="round"/><path d="M162 164h76M162 175h76" stroke="#98a5a9" stroke-width="3"/></g>',
-    earL: peg(284, 112, -25),
-    earR: peg(116, 114, 205),
-    nose: `<g transform="translate(245 143) scale(.78)">${peg(0, 0, 16)}</g>`,
+    browL: `<g transform="translate(238 88) scale(.85)">${peg(0, 0, -52)}</g>`,
+    browR: `<g transform="translate(172 92) scale(.85)">${peg(0, 0, 232)}</g>`,
+    cheek: `<g transform="translate(252 131) scale(.85)">${peg(0, 0, -6)}</g>`,
     legL: rope('M222 476l66 12M222 496l66 12M222 516l66 12'),
     legR: rope('M178 476l-66 12M178 496l-66 12M178 516l-66 12'),
     armL: rope('M274 352l56 10M274 371l56 10M274 390l56 10'),
@@ -44,15 +44,15 @@ window.Tied = (() => {
     + '<g class="happy" stroke="#ffd58a" stroke-width="8" stroke-linecap="round"><path d="M112 62L92 50M116 36L100 20M284 62L304 50M280 36L296 20"/></g>';
   const svg = (box, ids) => `<svg class="tied" viewBox="${box}">${BODY}${ids.map((p) => `<g class="pc" data-p="${p}">${DRAW[p]}</g>`).join('')}</svg>`;
   // Names used in earlier lists. Shows saved with them get the new pegs.
-  const OLD = { ears: 'earL', cheeks: 'earR', chin: 'nose' };
+  const OLD = { ears: 'browL', cheeks: 'browR', chin: 'cheek', earL: 'browL', earR: 'browR', nose: 'cheek' };
   const SUB = 'Currency that we stole off Ghazzy'; // small text under the top prize. An emptied one is saved as '', so it stays away.
-  const upgrade = (ladder) => { const top = ladder.at(-1); if (top && !top.piece && top.sub === undefined && ladder.some((l) => l.piece)) top.sub = SUB; for (const l of ladder) if (OLD[l.piece]) { l.piece = OLD[l.piece]; if (/^(Ear pegs|Cheek pegs|Chin peg) off$/.test(l.label)) l.label = PIECES[l.piece].label; } return ladder; };
+  const upgrade = (ladder) => { const top = ladder.at(-1); if (top && !top.piece && top.sub === undefined && ladder.some((l) => l.piece)) top.sub = SUB; for (const l of ladder) if (OLD[l.piece]) { l.piece = OLD[l.piece]; if (/^((Ear pegs|Cheek pegs|Chin peg|Nose peg) off|(Left|Right) ear free)$/.test(l.label)) l.label = PIECES[l.piece].label; } return ladder; };
   // Is step i off him? A wrong answer puts things back on down to the checkpoint (won), but the tape never goes back on once he got past it (played).
   const isOff = (ladder, i, won, played = won) => i < won || (ladder[i].piece === 'tape' && i < played);
   return {
     PIECES, ORDER, upgrade, isOff,
     // Everything he can be tied with. The page sets each piece to on, now (at stake) or off.
-    figure: () => svg('40 4 320 580', ['rope', 'armL', 'armR', 'legL', 'legR', 'earL', 'earR', 'tape', 'nose']),
+    figure: () => svg('40 4 320 580', ['rope', 'armL', 'armR', 'legL', 'legR', 'tape', 'browL', 'browR', 'cheek']),
     // A close-up of one piece.
     icon: (p) => { const [x, y, size] = PIECES[p].view; return svg(`${x - size / 2} ${y - size / 2} ${size} ${size}`, [p]); },
     // The two scenarios for ten questions: the mirror is the only prize, or it was sold and 2000 divines are spread over all questions.

@@ -30,7 +30,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
   <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="quiet"></button><button data-c="reset">Start over</button></div>
 </main>
 <div id="dock" hidden><div><p id="msg" role="status"></p><div class="g g2" id="tags"></div><button id="hide">Full camera</button><button id="call" hidden></button><button id="next"></button></div></div>
-<script src="nav.js"></script><script src="tied.js?v=1d82d4d56a"></script>
+<script src="nav.js"></script><script src="tied.js?v=08513647ce"></script>
 <script>
 const $=(i)=>document.getElementById(i);let s,es,offset=0,mt;
 const say=(t)=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
@@ -48,7 +48,7 @@ function render(n){s=n;Tied.upgrade(n.ladder);offset=n.now-Date.now();const o=n.
   $('where').textContent=`${['intro','camera','rules','life'].includes(n.phase)||(n.phase==='talk'&&!n.q)?'Before question 1':`Question ${n.q+1} of ${n.total}`}. ${names[n.phase]}${n.hidden?' (viewers see only the camera)':''}`;
   $('q').textContent=n.host.q;$('note').textContent=n.host.note;
   {const P=Tied.PIECES[n.ladder[n.q]?.piece],right=n.phase==='revealed'&&n.selected===n.answer,tied=n.ladder.some(r=>r.piece),back=n.ladder.filter((r,i)=>r.piece&&!Tied.isOff(n.ladder,i,n.cleared,n.q)).map(r=>Tied.PIECES[r.piece].name.toLowerCase());
-  $('piece').textContent=!tied?'':n.phase==='ended'?(n.outcome?.kind==='lost'?'Still tied, or goes back on: '+(back.join(', ')||'nothing'):''):right?(P?'NOW: '+P.how:''):n.phase==='revealed'?'Wrong answer. Nothing comes off.':P?(n.ladder[n.q].piece==='tape'&&n.ladder.slice(n.q).some(r=>r.piece==='nose')?'Check he breathes freely through his nose. ':'')+'If he is right: '+P.how.toLowerCase():'';$('piece').className=right?'go':'';const safe=n.ladder.reduce((a,r,i)=>r.safe&&i<n.cleared?i+1:a,0),div=Tied.divines(n.ladder,n.cleared);if(tied&&Tied.divines(n.ladder,n.ladder.length)){const e=document.createElement('small');e.textContent=`Divines won back: ${div}`+(n.phase==='ended'?'':`. Safe if he loses: ${Tied.divines(n.ladder,safe)}`);$('piece').append(e)}}
+  $('piece').textContent=!tied?'':n.phase==='ended'?(n.outcome?.kind==='lost'?'Still tied, or goes back on: '+(back.join(', ')||'nothing'):''):right?(P?'NOW: '+P.how:''):n.phase==='revealed'?'Wrong answer. Nothing comes off.':P?(n.ladder[n.q].piece==='tape'?'Check he breathes freely through his nose. ':'')+'If he is right: '+P.how.toLowerCase():'';$('piece').className=right?'go':'';const safe=n.ladder.reduce((a,r,i)=>r.safe&&i<n.cleared?i+1:a,0),div=Tied.divines(n.ladder,n.cleared);if(tied&&Tied.divines(n.ladder,n.ladder.length)){const e=document.createElement('small');e.textContent=`Divines won back: ${div}`+(n.phase==='ended'?'':`. Safe if he loses: ${Tied.divines(n.ladder,safe)}`);$('piece').append(e)}}
   $('ans').replaceChildren(...n.host.options.map((t,i)=>{const b=document.createElement('button');b.className='ans'+(i===n.host.answer?' good':'')+(n.selected===i?' sel':'');b.disabled=!o||n.removed.includes(i);b.append('ABCD'[i]+'  '+t);
     if(n.vote){const p=document.createElement('i');p.textContent=n.vote.percent[i]+'%';b.append(p)}b.onclick=()=>cmd('select',i);return b}));
   document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;if(c in n.used)b.disabled=!o||n.used[c]||n.voteOpen});

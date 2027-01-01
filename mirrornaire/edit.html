@@ -27,7 +27,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;pad
 <p id="lock" hidden></p>
 <main><section><div id="form"></div></section>
 <aside id="side"><iframe id="pv" title="Preview" src="show.html?preview&draft"></iframe><div class="tabs" id="views"><button data-p="intro">Intro</button><button data-p="ladder">Ladder</button><button data-p="picture">Picture</button><button data-p="options">Question</button><button data-p="vote">Chat vote</button><button data-p="revealed">Right answer</button><button data-p="ended">Winning screen</button></div></aside></main></div>
-<script src="nav.js"></script><script src="tied.js?v=1d82d4d56a"></script>
+<script src="nav.js"></script><script src="tied.js?v=08513647ce"></script>
 <script>
 const $=(i)=>document.getElementById(i);let d,saved,tab='prizes',cur=0,view='ladder',ready=false,L=null;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids);return e};
@@ -118,7 +118,7 @@ function preview(){const pic=d?.questions[cur]?.image;document.querySelector('[d
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='draft-ready'){ready=true;preview()}});
 // Switches between the two prize lists. Each keeps the wording typed into it, in this browser.
 function scenario(k){const now=Tied.scenario(d.ladder),key=x=>'mirrornaire-scenario:'+x,pick=l=>({label:l.label,piece:l.piece||'',sub:l.sub??'',unlock:l.unlock||'',safe:l.safe});if(now===k)return;
-  let kept=null;try{if(now)localStorage.setItem(key(now),JSON.stringify(d.ladder.map(pick)));kept=JSON.parse(localStorage.getItem(key(k)))}catch{}
+  let kept=null;try{if(now)localStorage.setItem(key(now),JSON.stringify(d.ladder.map(pick)));kept=JSON.parse(localStorage.getItem(key(k)));if(kept)Tied.upgrade(kept)}catch{}
   if(!kept||kept.length!==10||Tied.scenario(kept)!==k)kept=Tied[k];d.ladder.forEach((l,i)=>Object.assign(l,kept[i]));draw();changed()}
 function section(){tab=['prizes','questions','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'prizes';view={prizes:'ladder',questions:'options',settings:'intro'}[tab];if(d){draw();preview()}}
 addEventListener('hashchange',section);section();
