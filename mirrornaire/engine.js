@@ -59,8 +59,8 @@ export async function open() {
     await Promise.all([[CONTENT, (d) => { l.content = parse(d); listen(l); }], [STATE, (d) => { l.state = parse(d); }], [TALLY, (d) => { l.tally = d; l.heard = Date.now(); }], [MEDIA, (d) => { l.files = parse(d) ?? []; }]]
       .map(([path, take]) => new Promise((ok, no) => store.sub(path, (d, on) => { l.online = on; if (d !== undefined) { take(d); ok(); } changed(); }, (e) => { denied = e; no(e); changed(); }))));
     await store.tx(async (get, put) => { // chat gets a minute. Done once, after that the editor decides.
-      const c = parse(await get(CONTENT)); if (!c || c.config.chat60) return;
-      put(CONTENT, { json: JSON.stringify({ ...c, version: c.version + 1, config: { ...c.config, chat60: true, voteSeconds: Math.max(60, c.config.voteSeconds) } }) });
+      const c = parse(await get(CONTENT)); if (!c) return; const before = JSON.stringify(c.config); window.Tied?.upgrade(c.config.ladder); if (c.config.chat60 && before === JSON.stringify(c.config)) return;
+      put(CONTENT, { json: JSON.stringify({ ...c, version: c.version + 1, config: { ...c.config, chat60: true, voteSeconds: c.config.chat60 ? c.config.voteSeconds : Math.max(60, c.config.voteSeconds) } }) });
     }).catch(() => {});
     setInterval(() => beat(l), 250);
     return l;

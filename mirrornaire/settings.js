@@ -2,7 +2,7 @@
 const IMAGE = /^[\w][\w .()-]*\.(png|jpe?g|webp)$/i;
 const VIDEO = /^[\w][\w .()-]*\.(webm|mp4)$/i;
 const MAX_QUESTIONS = 10; // what fits on screen
-const PIECES = ['tape', 'ears', 'cheeks', 'chin', 'legL', 'legR', 'armL', 'armR', 'rope'];
+const PIECES = ['tape', 'earL', 'earR', 'chin', 'legL', 'legR', 'armL', 'armR', 'rope'];
 
 function clean(input) {
   const text = (v, max, name, needed) => {

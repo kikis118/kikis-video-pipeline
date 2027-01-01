@@ -293,7 +293,7 @@ html,body{width:100%;height:100%;background:transparent}
 @media (prefers-reduced-motion:reduce){.preview *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 
 /* Ghazzy in his chair: what is still on him, and what comes off next */
-#tied{z-index:4;left:40px;top:262px;width:236px;opacity:0;transform:translateX(-30px);transform-origin:0 100%;transition:opacity .45s,transform .7s cubic-bezier(.3,.9,.3,1);text-align:center;pointer-events:none}
+#tied{z-index:4;left:40px;bottom:392px;width:236px;opacity:0;transform:translateX(-30px);transform-origin:0 100%;transition:opacity .45s,transform .7s cubic-bezier(.3,.9,.3,1);text-align:center;pointer-events:none}
 .has #tied.up{opacity:1;transform:none}
 #tied .box{background:rgba(5,16,19,.84);border:2px solid #b9853f;padding:10px 12px 12px}#tied svg{display:block;width:100%;height:318px;overflow:visible}
 #tied p{margin:6px 0 0;font-size:21px;line-height:1.15;color:#bfe3e6;font-weight:500}#tied p b{display:block;font-size:29px;color:#ffc467;font-weight:600}
@@ -303,8 +303,8 @@ html,body{width:100%;height:100%;background:transparent}
 .tied .pc.fly{animation:flyoff 1.5s .25s cubic-bezier(.4,0,.7,1) both}@keyframes flyoff{0%{transform:none;opacity:1}12%{transform:translate(-7px,0) rotate(-4deg)}24%{transform:translate(7px,0) rotate(4deg)}36%{transform:translate(-5px,-4px) rotate(-3deg)}50%{transform:translate(0,-26px) scale(1.12);opacity:1}100%{transform:translate(190px,-150px) rotate(75deg) scale(.9);opacity:0}}
 .tied .happy{display:none}.tied.free .happy{display:block}.tied.free .worry{display:none}
 #tied.win{transform:scale(1.42)!important}#tied.win .box{border-color:#58d68a;box-shadow:0 0 50px rgba(70,220,130,.35)}#tied.win p b{color:#8df0b2}
-#tied.board{left:48px;top:214px;width:330px}#tied.board svg,#tied.board img{height:500px}#tied.board p{font-size:26px}#tied.board p b{font-size:38px}
-#tied.over{left:36px;top:470px}
+#tied.board{left:48px;top:214px;bottom:auto;width:330px}#tied.board svg,#tied.board img{height:500px}#tied.board p{font-size:26px}#tied.board p b{font-size:38px}
+#tied.over{left:36px;top:470px;bottom:auto}
 .has.ended #recap{margin-left:330px;margin-right:auto;width:1260px}.has.ended.won #tied{opacity:0}
 #ladder li .pi{flex:none;width:72px;height:72px;margin:0 18px 0 -6px;background:#07161a;border-radius:10px;overflow:hidden}#ladder li .pi svg,#ladder li .pi img{display:block;width:100%;height:100%;object-fit:contain}#ladder li.d .pi{opacity:.35}.has #ladder li b,.has #ladder li:last-child b,.has #ladder li.n b{flex:none;width:52px;font-size:38px;font-weight:600}#ladder li.n .pi{box-shadow:0 0 0 3px #1a0c02}
 </style></head><body>
@@ -351,7 +351,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
 <script src="sound.js?v=6b1f6b9070"></script>
-<script src="tied.js?v=3709f08b42"></script>
+<script src="tied.js?v=74fa29aadf"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -422,7 +422,7 @@ function picture(n){
 let boardKey='';
 // Checkpoint symbol: a flame inside a broken ring.
 const mark='<svg viewBox="0 0 24 24"><path d="M8 3.2A9.5 9.5 0 0 0 8 20.8M16 3.2A9.5 9.5 0 0 1 16 20.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M12 4c1 4 4 5.500 4 9a4 4 0 0 1-8 0c0-3.500 3-5 4-9z" fill="currentColor"/></svg>';
-function render(n){
+function render(n){Tied.upgrade(n.ladder);
   const p=s;s=n;offset=n.now-Date.now();const reveal=n.phase==='revealed',right=reveal&&n.answer===n.selected;
   const cls=['full','host',{intro:'burst',ladder:'ladder',question:'q',options:'q open',locked:'q open locked',revealed:'q open right',ended:'ended'}[n.phase]||''];if(n.outcome?.kind==='won')cls.push('won');
   if(!n.hidden&&n.phase!=='idle')cls.push('on');for(const c of ['timer','big','thumb','mcast'])if(st.classList.contains(c))cls.push(c);st.className=cls.join(' ');

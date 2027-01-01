@@ -27,7 +27,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;pad
 <p id="lock" hidden></p>
 <main><section><div id="form"></div></section>
 <aside id="side"><iframe id="pv" title="Preview" src="show.html?preview&draft"></iframe><div class="tabs" id="views"><button data-p="intro">Intro</button><button data-p="ladder">Ladder</button><button data-p="picture">Picture</button><button data-p="options">Question</button><button data-p="vote">Chat vote</button><button data-p="revealed">Right answer</button><button data-p="ended">Winning screen</button></div></aside></main></div>
-<script src="nav.js"></script><script src="tied.js?v=3709f08b42"></script>
+<script src="nav.js"></script><script src="tied.js?v=74fa29aadf"></script>
 <script>
 const $=(i)=>document.getElementById(i);let d,saved,tab='prizes',cur=0,view='ladder',ready=false,L=null;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids);return e};
@@ -62,7 +62,7 @@ function merge(base,mine,theirs){const out={...theirs},pick=(b,m,t)=>same(m,b)?t
   return out}
 const tidy=j=>{const locks=j.locks;delete j.locks;return [j,locks]};
 const shape=q=>({q:q.q,options:q.options,answer:q.answer,note:q.note||'',image:q.image||''});
-const norm=j=>({...j,questions:j.questions.map(shape)});
+const norm=j=>({...j,ladder:Tied.upgrade(j.ladder),questions:j.questions.map(shape)});
 // Redraws the form but leaves the cursor where it was.
 function redraw(){const all=()=>[...document.querySelectorAll('#form input,#form textarea,#form select')],i=all().indexOf(document.activeElement),a=document.activeElement?.selectionStart,b=document.activeElement?.selectionEnd;draw();const e=i<0?null:all()[i];if(e){e.focus({preventScroll:true});try{if(a!=null)e.setSelectionRange(a,b)}catch{}}}
 async function pull(){if(busy)return;busy=true;try{const r=await fetch('/content');if(!r.ok)return;adopt(await r.json())}catch{}finally{busy=false}if(dirty())later()}
