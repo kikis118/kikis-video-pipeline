@@ -27,7 +27,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;pad
 <p id="lock" hidden></p>
 <main><section><div id="form"></div></section>
 <aside id="side"><iframe id="pv" title="Preview" src="show.html?preview&draft"></iframe><div class="tabs" id="views"><button data-p="intro">Intro</button><button data-p="ladder">Ladder</button><button data-p="picture">Picture</button><button data-p="options">Question</button><button data-p="vote">Chat vote</button><button data-p="revealed">Right answer</button><button data-p="ended">Winning screen</button></div></aside></main></div>
-<script src="nav.js"></script><script src="tied.js?v=1c974de1b2"></script>
+<script src="nav.js"></script><script src="tied.js?v=f0fe2824ef"></script>
 <script>
 const $=(i)=>document.getElementById(i);let d,saved,tab='prizes',cur=0,view='ladder',ready=false,L=null;
 const h=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(props))k in e?e[k]=v:e.setAttribute(k,v);e.append(...kids);return e};
