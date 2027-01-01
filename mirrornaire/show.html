@@ -436,7 +436,7 @@ function render(n){Tied.upgrade(n.ladder);
   const key=JSON.stringify([n.ladder,n.q,reveal,right]);if(key!==boardKey){boardKey=key;$('rungs').replaceChildren();$('lad').replaceChildren();
   n.ladder.forEach((r,i)=>{const now=i===n.q,done=i<n.q;
     el('div',$('rungs'),i+1).className=(r.safe?'rsafe ':'')+(done?'rdone':now?'rnow'+(reveal?right?' hit':' miss':''):'');
-    const li=el('li',$('lad'));const tied=n.ladder.some(x=>x.piece);el('b',li,(tied?'':'Question ')+(i+1));if(tied){const pi=el('i',li);pi.className='pi';if(r.piece)pi.innerHTML=Tied.icon(r.piece);else el('img',pi).src=document.querySelector('#tied img').src}if(r.sub){const w=el('div',li);w.className='lb';w.append(r.label);el('small',w,r.sub)}else li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
+    const li=el('li',$('lad'));const tied=n.ladder.some(x=>x.piece);el('b',li,(tied?'':'Question ')+(i+1));if(tied){const pi=el('i',li);pi.className='pi';if(r.piece)pi.innerHTML=Tied.icon(r.piece);else el('img',pi).src=prizePic(r)}if(r.sub){const w=el('div',li);w.className='lb';w.append(r.label);el('small',w,r.sub)}else li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
   // Only when it happens in front of us, not after a reload or an undo.
   const spent=p&&p.rev!==n.rev&&!n.hidden&&n.phase==='options'?Object.keys(n.used).find(k=>n.used[k]&&!p.used[k]):null;
   const wait=calling(n)&&!n.hidden,up=$('cast').classList;
@@ -455,6 +455,7 @@ function render(n){Tied.upgrade(n.ladder);
   clock();
 }
 // He starts with every piece on. A right answer takes one off, and a wrong one puts him back to the checkpoint.
+const prizePic=r=>/mirror/i.test(r.label)?'orbs/mirror.webp':'orbs/divine.webp'; // the top prize shows what its name says
 function tiedUp(n,p){
   const has=n.ladder.some(r=>r.piece),box=$('tied');st.classList.toggle('has',has);if(!has)return;
   const win=n.phase==='revealed'&&n.answer===n.selected,over=n.phase==='ended',won=over?(n.outcome?.rung??0):n.q+(win?1:0),step=n.ladder[n.q];
@@ -462,7 +463,7 @@ function tiedUp(n,p){
   let left=0;fig.querySelectorAll('.pc').forEach(g=>{const i=n.ladder.findIndex(r=>r.piece===g.dataset.p),off=i<0||Tied.isOff(n.ladder,i,won,over?n.q:won);if(!off)left++;
     g.setAttribute('class','pc'+(off?(win&&i===n.q?(p&&p.phase!=='revealed'?' fly':g.classList.contains('fly')?' fly':' off'):' off'):!over&&i===n.q&&n.phase!=='revealed'?' now':''))});
   fig.classList.toggle('free',!left||win);
-  const top=!over&&!step.piece;box.className=[['ladder','question','options','locked','revealed'].includes(n.phase)||(over&&n.outcome?.kind!=='won')?'up':'',top?'top':'',win?'win':'',over?'over':'',n.phase==='ladder'?'board':''].join(' ');
+  const top=!over&&!step.piece;if(!step.piece&&box.dataset.pic!==prizePic(step))box.querySelector('img').src=box.dataset.pic=prizePic(step);box.className=[['ladder','question','options','locked','revealed'].includes(n.phase)||(over&&n.outcome?.kind!=='won')?'up':'',top?'top':'',win?'win':'',over?'over':'',n.phase==='ladder'?'board':''].join(' ');
   const [a,b]=over?['Still on him',left?left+(left===1?' piece':' pieces'):'Nothing']:win?['Right answer!',step.piece?Tied.PIECES[step.piece].free:step.label]:n.phase==='revealed'?['Wrong answer','It stays on']:['Right answer gets',step.label];
   const t=box.querySelector('p');t.textContent=a;el('b',t,b);if(!over&&n.phase!=='revealed'||win)if(step.sub)el('small',t,step.sub)}
 // The end screen: what he takes home, and how far he got.
