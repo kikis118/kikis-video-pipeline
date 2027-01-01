@@ -41,7 +41,6 @@ window.Tied = (() => {
     + `<path d="M118 262q4-38 52-44h60q48 6 52 44l-10 158H128z" fill="${SHIRT}"/><path d="M176 200h48v24q-24 20-48 0z" fill="#bd8175"/>`
     + `<circle cx="121" cy="124" r="17" fill="${SKIN}"/><circle cx="279" cy="122" r="17" fill="${SKIN}"/>`
     + `<image href="${FACE}" x="101.6" y="14.8" width="180.6" height="205.8"/>`
-    + '<g class="worry" fill="#8fdcff" stroke="#1d6f96" stroke-width="3"><path d="M252 52q-13 20 0 27 13-7 0-27z"/><path d="M146 60q-10 16 0 22 10-6 0-22z"/></g>'
     + '<g class="happy" stroke="#ffd58a" stroke-width="8" stroke-linecap="round"><path d="M112 62L92 50M116 36L100 20M284 62L304 50M280 36L296 20"/></g>';
   const svg = (box, ids) => `<svg class="tied" viewBox="${box}">${BODY}${ids.map((p) => `<g class="pc" data-p="${p}">${DRAW[p]}</g>`).join('')}</svg>`;
   return {
