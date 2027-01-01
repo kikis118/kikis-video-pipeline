@@ -351,7 +351,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
 <script src="sound.js?v=6b1f6b9070"></script>
-<script src="tied.js?v=74fa29aadf"></script>
+<script src="tied.js?v=1c974de1b2"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -459,7 +459,7 @@ function tiedUp(n,p){
   const has=n.ladder.some(r=>r.piece),box=$('tied');st.classList.toggle('has',has);if(!has)return;
   const win=n.phase==='revealed'&&n.answer===n.selected,over=n.phase==='ended',won=over?(n.outcome?.rung??0):n.q+(win?1:0),step=n.ladder[n.q];
   let fig=box.querySelector('svg');if(!fig){box.firstElementChild.insertAdjacentHTML('afterbegin',Tied.figure());fig=box.querySelector('svg')}
-  let left=0;fig.querySelectorAll('.pc').forEach(g=>{const i=n.ladder.findIndex(r=>r.piece===g.dataset.p),off=i<0||i<won;if(!off)left++;
+  let left=0;fig.querySelectorAll('.pc').forEach(g=>{const i=n.ladder.findIndex(r=>r.piece===g.dataset.p),wait=Tied.waits(n.ladder,won,g.dataset.p),off=i<0||i<won||wait;if(!off)left++;
     g.setAttribute('class','pc'+(off?(win&&i===n.q?(p&&p.phase!=='revealed'?' fly':g.classList.contains('fly')?' fly':' off'):' off'):!over&&i===n.q&&n.phase!=='revealed'?' now':''))});
   fig.classList.toggle('free',!left||win);
   const top=!over&&!step.piece;box.className=[['ladder','question','options','locked','revealed'].includes(n.phase)||(over&&n.outcome?.kind!=='won')?'up':'',top?'top':'',win?'win':'',over?'over':'',n.phase==='ladder'?'board':''].join(' ');

@@ -30,7 +30,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
   <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="quiet"></button><button data-c="reset">Start over</button></div>
 </main>
 <div id="dock" hidden><div><p id="msg" role="status"></p><div class="g g2" id="tags"></div><button id="hide">Full camera</button><button id="call" hidden></button><button id="next"></button></div></div>
-<script src="nav.js"></script><script src="tied.js?v=74fa29aadf"></script>
+<script src="nav.js"></script><script src="tied.js?v=1c974de1b2"></script>
 <script>
 const $=(i)=>document.getElementById(i);let s,es,offset=0,mt;
 const say=(t)=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
@@ -47,8 +47,8 @@ function render(n){s=n;Tied.upgrade(n.ladder);offset=n.now-Date.now();const o=n.
   const names={idle:'Not started',intro:'Title screen is up',camera:'Only the cameras are showing',talk:'Full camera, question is next',ladder:'Showing the board',picture:'Picture is fullscreen',question:'Question is on screen',options:n.calling?'Phone a friend: finding someone to call, no timer yet':'Waiting for his answer',locked:'Answer locked in',revealed:'Answer revealed',ended:'Result is on screen'};
   $('where').textContent=`Question ${n.q+1} of ${n.total}. ${names[n.phase]}${n.hidden?' (viewers see only the camera)':''}`;
   $('q').textContent=n.host.q;$('note').textContent=n.host.note;
-  {const P=Tied.PIECES[n.ladder[n.q]?.piece],right=n.phase==='revealed'&&n.selected===n.answer,tied=n.ladder.some(r=>r.piece),back=n.ladder.slice(n.cleared).filter(r=>r.piece).map(r=>Tied.PIECES[r.piece].name.toLowerCase());
-  $('piece').textContent=!tied?'':n.phase==='ended'?(n.outcome?.kind==='lost'?'Still tied, or goes back on: '+(back.join(', ')||'nothing'):''):right?(P?'NOW: '+P.how:''):n.phase==='revealed'?'Wrong answer. Nothing comes off.':P?'If he is right: '+P.how.toLowerCase():'';$('piece').className=right?'go':''}
+  {const P=Tied.PIECES[n.ladder[n.q]?.piece],right=n.phase==='revealed'&&n.selected===n.answer,tied=n.ladder.some(r=>r.piece),back=n.ladder.slice(n.cleared).filter(r=>r.piece&&!Tied.waits(n.ladder,n.cleared,r.piece)).map(r=>Tied.PIECES[r.piece].name.toLowerCase());
+  $('piece').textContent=!tied?'':n.phase==='ended'?(n.outcome?.kind==='lost'?(n.ladder.some(r=>r.piece==='nose')&&Tied.waits(n.ladder,n.cleared,'nose')?'Nose peg OFF first, it must never be on with the tape. ':'')+'Still tied, or goes back on: '+(back.join(', ')||'nothing'):''):right?(P?'NOW: '+P.how+(n.ladder[n.q].piece==='tape'&&n.ladder.slice(n.q+1).some(r=>r.piece==='nose')?'. Only then put the peg on his nose':''):''):n.phase==='revealed'?'Wrong answer. Nothing comes off.':P?(Tied.waits(n.ladder,n.q,'nose')&&n.ladder.some(r=>r.piece==='nose')?'NO nose peg while his mouth is taped, he could not breathe. ':'')+'If he is right: '+P.how.toLowerCase():'';$('piece').className=right?'go':''}
   $('ans').replaceChildren(...n.host.options.map((t,i)=>{const b=document.createElement('button');b.className='ans'+(i===n.host.answer?' good':'')+(n.selected===i?' sel':'');b.disabled=!o||n.removed.includes(i);b.append('ABCD'[i]+'  '+t);
     if(n.vote){const p=document.createElement('i');p.textContent=n.vote.percent[i]+'%';b.append(p)}b.onclick=()=>cmd('select',i);return b}));
   document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;if(c in n.used)b.disabled=!o||n.used[c]||n.voteOpen});

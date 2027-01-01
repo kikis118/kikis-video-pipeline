@@ -6,7 +6,7 @@ window.Tied = (() => {
     tape: { name: 'Duct tape on mouth', label: 'Duct tape off', free: 'He can talk again!', how: 'Pull the tape off his mouth', view: [214, 158, 150] },
     earL: { name: 'Peg on left ear', label: 'Left ear free', free: 'Left ear peg is off!', how: 'Take the peg off his left ear', view: [262, 112, 170] },
     earR: { name: 'Peg on right ear', label: 'Right ear free', free: 'Right ear peg is off!', how: 'Take the peg off his right ear', view: [138, 112, 170] },
-    chin: { name: 'Peg on chin', label: 'Chin peg off', free: 'Chin peg is off!', how: 'Take the peg off his chin', view: [214, 202, 160] },
+    nose: { name: 'Peg on nose', label: 'Nose peg off', free: 'Nose peg is off!', how: 'Take the peg off his nose', view: [226, 128, 180] },
     legL: { name: 'Left leg', label: 'Left leg free', free: 'Left leg is free!', how: 'Untie his left leg', view: [256, 500, 170] },
     legR: { name: 'Right leg', label: 'Right leg free', free: 'Right leg is free!', how: 'Untie his right leg', view: [144, 500, 170] },
     armL: { name: 'Left arm', label: 'Left arm free', free: 'Left arm is free!', how: 'Untie his left arm', view: [300, 365, 170] },
@@ -25,7 +25,7 @@ window.Tied = (() => {
     tape: '<g transform="translate(20 -2) rotate(-2 200 170)"><path d="M150 153l6 6-6 6 6 6-6 6 6 8h88l6-7-6-6 6-6-6-6 6-7z" fill="#c9d3d6" stroke="#4d5a5e" stroke-width="4" stroke-linejoin="round"/><path d="M162 164h76M162 175h76" stroke="#98a5a9" stroke-width="3"/></g>',
     earL: peg(284, 112, -25),
     earR: peg(116, 114, 205),
-    chin: peg(218, 208, 90),
+    nose: peg(232, 140, 14),
     legL: rope('M222 476l66 12M222 496l66 12M222 516l66 12'),
     legR: rope('M178 476l-66 12M178 496l-66 12M178 516l-66 12'),
     armL: rope('M274 352l56 10M274 371l56 10M274 390l56 10'),
@@ -43,13 +43,15 @@ window.Tied = (() => {
     + `<image href="${FACE}" x="101.6" y="14.8" width="180.6" height="205.8"/>`
     + '<g class="happy" stroke="#ffd58a" stroke-width="8" stroke-linecap="round"><path d="M112 62L92 50M116 36L100 20M284 62L304 50M280 36L296 20"/></g>';
   const svg = (box, ids) => `<svg class="tied" viewBox="${box}">${BODY}${ids.map((p) => `<g class="pc" data-p="${p}">${DRAW[p]}</g>`).join('')}</svg>`;
-  // The first list had both ears and both cheeks. Shows saved with it get the new pegs.
-  const OLD = { ears: 'earL', cheeks: 'earR' };
-  const upgrade = (ladder) => { for (const l of ladder) if (OLD[l.piece]) { l.piece = OLD[l.piece]; if (/^(Ear|Cheek) pegs off$/.test(l.label)) l.label = PIECES[l.piece].label; } return ladder; };
+  // Names used in earlier lists. Shows saved with them get the new pegs.
+  const OLD = { ears: 'earL', cheeks: 'earR', chin: 'nose' };
+  const upgrade = (ladder) => { for (const l of ladder) if (OLD[l.piece]) { l.piece = OLD[l.piece]; if (/^(Ear pegs|Cheek pegs|Chin peg) off$/.test(l.label)) l.label = PIECES[l.piece].label; } return ladder; };
+  // He has to breathe: the nose peg is never on while his mouth is taped. It goes on when the tape comes off.
+  const waits = (ladder, won, piece) => piece === 'nose' && ladder.findIndex((l) => l.piece === 'tape') >= won;
   return {
-    PIECES, ORDER, upgrade,
+    PIECES, ORDER, upgrade, waits,
     // Everything he can be tied with. The page sets each piece to on, now (at stake) or off.
-    figure: () => svg('40 4 320 580', ['rope', 'armL', 'armR', 'legL', 'legR', 'earL', 'earR', 'chin', 'tape']),
+    figure: () => svg('40 4 320 580', ['rope', 'armL', 'armR', 'legL', 'legR', 'earL', 'earR', 'nose', 'tape']),
     // A close-up of one piece.
     icon: (p) => { const [x, y, size] = PIECES[p].view; return svg(`${x - size / 2} ${y - size / 2} ${size} ${size}`, [p]); },
     // The whole set for ten questions.
