@@ -2,10 +2,12 @@
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 const fresh = () => ({
-  phase: 'idle', // idle > intro > camera > ladder > talk (full camera again) > (picture) > question > options > locked > revealed > ended
+  phase: 'idle', // idle > intro > camera > rules (the board, nothing lit) > life (one lifeline at a time) > talk > ladder > (picture) > question > options > locked > revealed > ladder > talk (full camera again) > (picture) > question > ... > ended
   q: 0, selected: null, removed: [], used: { mirror: false, exalted: false, divine: false },
   vote: null, call: null, outcome: null, hidden: false, hurry: null, tags: [0, 0], quiet: false,
 });
+// Explained one by one before question 1, in this order.
+const LIFELINES = [['mirror', '50/50'], ['exalted', 'Ask chat'], ['divine', 'Phone a friend']];
 // Name tags on the cameras-only step. A tag leaves by itself.
 const NAMES = [{ name: 'Kikis', role: 'The host' }, { name: 'GhazzyTV', role: 'Participant' }];
 const TAG_SECONDS = 8;
@@ -47,9 +49,11 @@ class Game {
     switch (s.phase) {
       case 'idle': return 'Start show';
       case 'intro': return 'Show the cameras';
-      case 'camera': return 'Go to the board';
-      case 'ladder': return 'Show the full camera';
-      case 'talk': return this.question.image ? 'Show the picture' : `Show question ${s.q + 1}`;
+      case 'camera': return 'Show the board, explain the rules';
+      case 'rules': return `Explain lifeline 1: ${LIFELINES[0][1]}`;
+      case 'life': { const k = (s.life ?? 0) + 1; return LIFELINES[k] ? `Explain lifeline ${k + 1}: ${LIFELINES[k][1]}` : 'Show the full camera'; }
+      case 'ladder': if (s.q) return 'Show the full camera'; // question 1 comes straight after its board
+      case 'talk': if (s.phase === 'talk' && !s.q) return 'Start the game: board for question 1'; return this.question.image ? 'Show the picture' : `Show question ${s.q + 1}`;
       case 'picture': return 'Shrink it, show the question';
       case 'question': return 'Show the answers';
       case 'options': return s.selected === null ? null : `Lock in ${LETTERS[s.selected]}`;
@@ -173,9 +177,11 @@ class Game {
     switch (s.phase) {
       case 'idle': this.state = { ...fresh(), phase: 'intro', quiet: Boolean(s.quiet) }; return null;
       case 'intro': s.phase = 'camera'; s.tags = [0, 0]; return null;
-      case 'camera': s.phase = 'ladder'; s.tags = [0, 0]; return null;
-      case 'ladder': s.phase = 'talk'; s.tags = [0, 0]; return null;
-      case 'talk': s.phase = this.question.image ? 'picture' : 'question'; s.tags = [0, 0]; return null;
+      case 'camera': s.phase = 'rules'; s.tags = [0, 0]; return null;
+      case 'rules': s.phase = 'life'; s.life = 0; return null;
+      case 'life': s.life = (s.life ?? 0) + 1; if (!LIFELINES[s.life]) { s.life = 0; s.phase = 'talk'; } return null;
+      case 'ladder': if (s.q) { s.phase = 'talk'; s.tags = [0, 0]; return null; } // question 1 comes straight after its board
+      case 'talk': if (s.phase === 'talk' && !s.q) { s.phase = 'ladder'; return null; } s.phase = this.question.image ? 'picture' : 'question'; s.tags = [0, 0]; return null;
       case 'picture': s.phase = 'question'; return null;
       case 'question': s.phase = 'options'; return null;
       case 'options':
@@ -227,6 +233,7 @@ class Game {
       options: showO ? this.question.options : null,
       selected: s.selected, removed: s.removed, used: s.used, vote: this.tally(), call: s.call, hurry: s.hurry ?? null, outcome: s.outcome,
       tags: NAMES.map((n, i) => ({ ...n, until: s.phase === 'camera' ? s.tags?.[i] ?? 0 : 0 })),
+      life: s.phase === 'life' ? LIFELINES[s.life ?? 0][0] : null, seconds: { vote: this.config.voteSeconds, call: this.config.callSeconds },
       answer: s.phase === 'revealed' ? this.question.answer : null,
     };
   }

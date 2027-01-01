@@ -51,7 +51,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 // Half-typed text must not reach viewers: what is on screen right now waits for the Save button.
 function onScreen(){const o=JSON.parse(saved);
   if(phase==='intro')return ['title','kicker','introVideo'].some(k=>d[k]!==o[k]);
-  if(phase==='ladder'||phase==='ended')return !same(d.ladder,o.ladder);
+  if(phase==='ladder'||phase==='rules'||phase==='ended')return !same(d.ladder,o.ladder);
   return Boolean(L&&L.onAir!==null&&!same(d.questions[L.onAir],o.questions[L.onAir]))}
 // Someone else saved meanwhile: keep their changes, and mine wherever we both changed the same thing.
 function merge(base,mine,theirs){const out={...theirs},pick=(b,m,t)=>same(m,b)?t:m;
