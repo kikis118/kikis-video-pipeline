@@ -220,7 +220,7 @@ class Game {
     return {
       now: this.now(), rev: this.rev, phase: s.phase, hidden: s.hidden, quiet: Boolean(s.quiet), q: s.q,
       title: this.config.title, kicker: this.config.kicker, introVideo: this.config.introVideo,
-      ladder: this.questions.map((_, i) => ({ label: this.config.ladder[i]?.label ?? `Question ${i + 1}`, unlock: this.config.ladder[i]?.unlock ?? '', piece: this.config.ladder[i]?.piece ?? '', safe: this.config.safePoints.includes(i + 1) })),
+      ladder: this.questions.map((_, i) => ({ label: this.config.ladder[i]?.label ?? `Question ${i + 1}`, unlock: this.config.ladder[i]?.unlock ?? '', piece: this.config.ladder[i]?.piece ?? '', sub: this.config.ladder[i]?.sub, safe: this.config.safePoints.includes(i + 1) })),
       cleared: s.phase === 'ended' && s.outcome ? s.outcome.rung : this.correctCount,
       question: showQ ? this.question.q : null, image: showQ || s.phase === 'picture' ? this.question.image ?? null : null, big: s.phase === 'picture' || Boolean(s.big),
       preload: s.phase === 'ladder' ? this.question.image ?? null : null, // fetched early so it opens at once

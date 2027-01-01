@@ -306,7 +306,7 @@ html,body{width:100%;height:100%;background:transparent}
 #tied.board{left:48px;top:214px;bottom:auto;width:330px}#tied.board svg,#tied.board img{height:500px}#tied.board p{font-size:26px}#tied.board p b{font-size:38px}
 #tied.over{left:36px;top:470px;bottom:auto}
 .has.ended #recap{margin-left:330px;margin-right:auto;width:1260px}.has.ended.won #tied{opacity:0}
-#ladder li .pi{flex:none;width:72px;height:72px;margin:0 18px 0 -6px;background:#07161a;border-radius:10px;overflow:hidden}#ladder li .pi svg,#ladder li .pi img{display:block;width:100%;height:100%;object-fit:contain}#ladder li.d .pi{opacity:.35}.has #ladder li b,.has #ladder li:last-child b,.has #ladder li.n b{flex:none;width:52px;font-size:38px;font-weight:600}#ladder li.n .pi{box-shadow:0 0 0 3px #1a0c02}
+#ladder li .pi{flex:none;width:72px;height:72px;margin:0 18px 0 -6px;background:#07161a;border-radius:10px;overflow:hidden}#ladder li .pi svg,#ladder li .pi img{display:block;width:100%;height:100%;object-fit:contain}#ladder li.d .pi{opacity:.35}#ladder li .lb{line-height:1.05}#ladder li .lb small{display:block;font-size:22px;font-weight:500;margin-top:3px;opacity:.9}#tied p small{display:block;font-size:20px;line-height:1.15;margin-top:5px;color:#fff}#tied.board p small{font-size:24px}#tied.top:not(.board) img{height:220px}#tied p b,#tied p small{text-wrap:balance}.has #ladder li b,.has #ladder li:last-child b,.has #ladder li.n b{flex:none;width:52px;font-size:38px;font-weight:600}#ladder li.n .pi{box-shadow:0 0 0 3px #1a0c02}
 </style></head><body>
 <div id="stage">
   <svg width="0" height="0"><defs><linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#a8712e"/></linearGradient><linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="1920" y1="0" y2="0"><stop offset="0" stop-color="#ffd58a" stop-opacity="0"/><stop offset=".2" stop-color="#ffd58a"/><stop offset=".8" stop-color="#ffd58a"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient></defs></svg>
@@ -351,7 +351,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
 <script src="sound.js?v=6b1f6b9070"></script>
-<script src="tied.js?v=f0fe2824ef"></script>
+<script src="tied.js?v=746fa8a6df"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -436,7 +436,7 @@ function render(n){Tied.upgrade(n.ladder);
   const key=JSON.stringify([n.ladder,n.q,reveal,right]);if(key!==boardKey){boardKey=key;$('rungs').replaceChildren();$('lad').replaceChildren();
   n.ladder.forEach((r,i)=>{const now=i===n.q,done=i<n.q;
     el('div',$('rungs'),i+1).className=(r.safe?'rsafe ':'')+(done?'rdone':now?'rnow'+(reveal?right?' hit':' miss':''):'');
-    const li=el('li',$('lad'));const tied=n.ladder.some(x=>x.piece);el('b',li,(tied?'':'Question ')+(i+1));if(tied){const pi=el('i',li);pi.className='pi';if(r.piece)pi.innerHTML=Tied.icon(r.piece);else el('img',pi).src=document.querySelector('#tied img').src}li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
+    const li=el('li',$('lad'));const tied=n.ladder.some(x=>x.piece);el('b',li,(tied?'':'Question ')+(i+1));if(tied){const pi=el('i',li);pi.className='pi';if(r.piece)pi.innerHTML=Tied.icon(r.piece);else el('img',pi).src=document.querySelector('#tied img').src}if(r.sub){const w=el('div',li);w.className='lb';w.append(r.label);el('small',w,r.sub)}else li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
   // Only when it happens in front of us, not after a reload or an undo.
   const spent=p&&p.rev!==n.rev&&!n.hidden&&n.phase==='options'?Object.keys(n.used).find(k=>n.used[k]&&!p.used[k]):null;
   const wait=calling(n)&&!n.hidden,up=$('cast').classList;
@@ -464,7 +464,7 @@ function tiedUp(n,p){
   fig.classList.toggle('free',!left||win);
   const top=!over&&!step.piece;box.className=[['ladder','question','options','locked','revealed'].includes(n.phase)||(over&&n.outcome?.kind!=='won')?'up':'',top?'top':'',win?'win':'',over?'over':'',n.phase==='ladder'?'board':''].join(' ');
   const [a,b]=over?['Still on him',left?left+(left===1?' piece':' pieces'):'Nothing']:win?['Right answer!',step.piece?Tied.PIECES[step.piece].free:step.label]:n.phase==='revealed'?['Wrong answer','It stays on']:['Right answer gets',step.label];
-  const t=box.querySelector('p');t.textContent=a;el('b',t,b)}
+  const t=box.querySelector('p');t.textContent=a;el('b',t,b);if(!over&&n.phase!=='revealed'||win)if(step.sub)el('small',t,step.sub)}
 // The end screen: what he takes home, and how far he got.
 // The moment a lifeline is spent. About three seconds, and the clock beside it keeps running.
 let castEnd=0;

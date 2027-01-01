@@ -30,7 +30,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
   <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="quiet"></button><button data-c="reset">Start over</button></div>
 </main>
 <div id="dock" hidden><div><p id="msg" role="status"></p><div class="g g2" id="tags"></div><button id="hide">Full camera</button><button id="call" hidden></button><button id="next"></button></div></div>
-<script src="nav.js"></script><script src="tied.js?v=f0fe2824ef"></script>
+<script src="nav.js"></script><script src="tied.js?v=746fa8a6df"></script>
 <script>
 const $=(i)=>document.getElementById(i);let s,es,offset=0,mt;
 const say=(t)=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};

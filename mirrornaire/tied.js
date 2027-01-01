@@ -9,8 +9,8 @@ window.Tied = (() => {
     nose: { name: 'Peg on nose', label: 'Nose peg off', free: 'Nose peg is off!', how: 'Take the peg off his nose', view: [226, 128, 180] },
     legL: { name: 'Left leg', label: 'Left leg free', free: 'Left leg is free!', how: 'Untie his left leg', view: [256, 500, 170] },
     legR: { name: 'Right leg', label: 'Right leg free', free: 'Right leg is free!', how: 'Untie his right leg', view: [144, 500, 170] },
-    armL: { name: 'Left arm', label: 'Left arm free', free: 'Left arm is free!', how: 'Untie his left arm', view: [300, 365, 170] },
     armR: { name: 'Right arm', label: 'Right arm free', free: 'Right arm is free!', how: 'Untie his right arm', view: [100, 365, 170] },
+    armL: { name: 'Left arm', label: 'Left arm free', free: 'Left arm is free!', how: 'Untie his left arm', view: [300, 365, 170] },
     rope: { name: 'Big rope around body', label: 'Big rope off', free: 'The big rope is off!', how: 'Take the big rope off him', view: [200, 318, 250] },
   };
   const ORDER = Object.keys(PIECES);
@@ -45,7 +45,8 @@ window.Tied = (() => {
   const svg = (box, ids) => `<svg class="tied" viewBox="${box}">${BODY}${ids.map((p) => `<g class="pc" data-p="${p}">${DRAW[p]}</g>`).join('')}</svg>`;
   // Names used in earlier lists. Shows saved with them get the new pegs.
   const OLD = { ears: 'earL', cheeks: 'earR', chin: 'nose' };
-  const upgrade = (ladder) => { for (const l of ladder) if (OLD[l.piece]) { l.piece = OLD[l.piece]; if (/^(Ear pegs|Cheek pegs|Chin peg) off$/.test(l.label)) l.label = PIECES[l.piece].label; } return ladder; };
+  const SUB = 'He gets his own currency back'; // small text under the top prize. An emptied one is saved as '', so it stays away.
+  const upgrade = (ladder) => { const top = ladder.at(-1); if (top && !top.piece && top.sub === undefined && ladder.some((l) => l.piece)) top.sub = SUB; for (const l of ladder) if (OLD[l.piece]) { l.piece = OLD[l.piece]; if (/^(Ear pegs|Cheek pegs|Chin peg) off$/.test(l.label)) l.label = PIECES[l.piece].label; } return ladder; };
   // Is step i off him? A wrong answer puts things back on down to the checkpoint (won), but the tape never goes back on once he got past it (played).
   const isOff = (ladder, i, won, played = won) => i < won || (ladder[i].piece === 'tape' && i < played);
   return {
@@ -55,6 +56,6 @@ window.Tied = (() => {
     // A close-up of one piece.
     icon: (p) => { const [x, y, size] = PIECES[p].view; return svg(`${x - size / 2} ${y - size / 2} ${size} ${size}`, [p]); },
     // The whole set for ten questions.
-    LADDER: [...ORDER.map((p) => ({ label: PIECES[p].label, piece: p })), { label: 'Mirror + 200 divines', piece: '' }],
+    LADDER: [...ORDER.map((p) => ({ label: PIECES[p].label, piece: p })), { label: 'A Mirror + 200 Div', piece: '', sub: SUB }],
   };
 })();
