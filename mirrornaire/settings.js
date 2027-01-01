@@ -38,7 +38,7 @@ function clean(input) {
     const out = { label: text(l.label, 20, `Prize ${i + 1}`, true) };
     const unlock = text(l.unlock, 28, `Prize ${i + 1} extra`);
     if (unlock) out.unlock = unlock;
-    if (l.sub !== undefined) out.sub = text(l.sub, 40, `Prize ${i + 1} small text`);
+    if (l.sub !== undefined) out.sub = text(l.sub, 60, `Prize ${i + 1} small text`);
     const piece = String(l.piece ?? ''); // what comes off him, see public/tied.js
     if (piece && !PIECES.includes(piece)) throw new Error(`Prize ${i + 1}: unknown piece`);
     if (piece && input.ladder.findIndex((o) => o.piece === piece) < i) throw new Error(`Prize ${i + 1} takes off the same thing as an earlier one`);

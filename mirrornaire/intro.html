@@ -351,7 +351,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
 <script src="sound.js?v=6b1f6b9070"></script>
-<script src="tied.js?v=746fa8a6df"></script>
+<script src="tied.js?v=1d82d4d56a"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -493,7 +493,7 @@ function recap(n){
   label.textContent=!prize?'Ghazzy takes home':kind==='lost'?'Back to checkpoint '+rung+', Ghazzy keeps':'Ghazzy takes home';
   big.textContent=prize?prize.label:'Nothing';
   const off=n.ladder.filter((r,i)=>r.piece&&Tied.isOff(n.ladder,i,rung,n.q)).length;if(n.ladder.some(r=>r.piece)){label.textContent=(kind==='lost'&&rung?'Back to checkpoint '+rung+'. ':'')+(off?'Ghazzy got rid of':'Ghazzy is still');big.textContent=off?off+' of '+n.ladder.filter(r=>r.piece).length+' pieces':'All tied up'}big.classList.toggle('long',big.textContent.length>20);
-  extra.textContent=n.ladder.slice(0,rung).map(x=>x.unlock).filter(Boolean).join('\n');
+  const div=n.ladder.some(r=>r.piece)?Tied.divines(n.ladder,rung):0;extra.textContent=[div?div+' divines won back':'',...n.ladder.slice(0,rung).map(x=>x.unlock)].filter(Boolean).join('\n');
   const used=Object.keys(LIFE).filter(k=>n.used[k]).map(k=>LIFE[k]);
   $('facts').replaceChildren();
   for(const [k,v] of [[kind==='lost'?'Lost on':kind==='won'?'Finished on':'Stopped at','Question '+(kind==='won'?all:n.q+1)],['Right answers',right+' of '+all],['Lifelines used',used.length===3?'All three':used.join(', ')||'None']]){const d=el('div',$('facts'));el('dt',d,k);el('dd',d,v)}

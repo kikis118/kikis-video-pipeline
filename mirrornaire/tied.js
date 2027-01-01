@@ -45,7 +45,7 @@ window.Tied = (() => {
   const svg = (box, ids) => `<svg class="tied" viewBox="${box}">${BODY}${ids.map((p) => `<g class="pc" data-p="${p}">${DRAW[p]}</g>`).join('')}</svg>`;
   // Names used in earlier lists. Shows saved with them get the new pegs.
   const OLD = { ears: 'earL', cheeks: 'earR', chin: 'nose' };
-  const SUB = 'He gets his own currency back'; // small text under the top prize. An emptied one is saved as '', so it stays away.
+  const SUB = 'Currency that we stole off Ghazzy'; // small text under the top prize. An emptied one is saved as '', so it stays away.
   const upgrade = (ladder) => { const top = ladder.at(-1); if (top && !top.piece && top.sub === undefined && ladder.some((l) => l.piece)) top.sub = SUB; for (const l of ladder) if (OLD[l.piece]) { l.piece = OLD[l.piece]; if (/^(Ear pegs|Cheek pegs|Chin peg) off$/.test(l.label)) l.label = PIECES[l.piece].label; } return ladder; };
   // Is step i off him? A wrong answer puts things back on down to the checkpoint (won), but the tape never goes back on once he got past it (played).
   const isOff = (ladder, i, won, played = won) => i < won || (ladder[i].piece === 'tape' && i < played);
@@ -55,7 +55,11 @@ window.Tied = (() => {
     figure: () => svg('40 4 320 580', ['rope', 'armL', 'armR', 'legL', 'legR', 'earL', 'earR', 'tape', 'nose']),
     // A close-up of one piece.
     icon: (p) => { const [x, y, size] = PIECES[p].view; return svg(`${x - size / 2} ${y - size / 2} ${size} ${size}`, [p]); },
-    // The whole set for ten questions.
-    LADDER: [...ORDER.map((p) => ({ label: PIECES[p].label, piece: p })), { label: 'A Mirror + 200 Div', piece: '', sub: SUB }],
+    // The two scenarios for ten questions: the mirror is the only prize, or it was sold and 2000 divines are spread over all questions.
+    LADDER: [...ORDER.map((p) => ({ label: PIECES[p].label, piece: p, sub: '', unlock: '' })), { label: "Ghazzy's Own Mirror", piece: '', sub: SUB, unlock: '' }],
+    SOLD: [...ORDER.map((p, i) => ({ label: PIECES[p].label, piece: p, sub: `+ ${[10, 20, 30, 40, 75, 100, 125, 200, 400][i]} divines`, unlock: '' })), { label: '1000 Divines', piece: '', sub: SUB, unlock: '' }],
+    scenario: (ladder) => (!ladder.some((l) => l.piece) ? '' : /mirror/i.test(ladder.at(-1).label) ? 'LADDER' : 'SOLD'),
+    // How many divines the first steps are worth together, read from their texts.
+    divines: (ladder, steps) => ladder.slice(0, steps).reduce((n, l) => n + [...`${l.label} ${l.sub ?? ''}`.matchAll(/(\d+) div/gi)].reduce((a, m) => a + Number(m[1]), 0), 0),
   };
 })();
