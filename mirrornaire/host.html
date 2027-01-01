@@ -9,7 +9,7 @@ button,input{font:inherit;color:inherit}button{background:var(--card);border:1px
 button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #login{display:grid;gap:12px;max-width:300px;margin:18vh auto}#login input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:24px}
 #status{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--dim)}#status b{color:var(--red);font-weight:600}#status b.ok{color:var(--green)}
-#where{margin-top:16px;color:var(--dim)}h1{font-size:22px;line-height:1.25;margin:2px 0 6px}#note{color:var(--dim);font-size:15px}
+#where{margin-top:16px;color:var(--dim)}h1{font-size:22px;line-height:1.25;margin:2px 0 6px}#note{color:var(--dim);font-size:15px}#piece{margin-top:8px;font-weight:600}#piece:empty{display:none}#piece.go{color:#8df0b2;font-size:20px}
 .g{display:grid;gap:8px;margin-top:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
 h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-top:6px}
 .ans{display:flex;gap:10px;align-items:center;text-align:left}.ans i{font-style:normal;margin-left:auto;color:var(--dim);white-space:nowrap}.ans.good{border-color:var(--green)}.ans.good::before{content:"✓";color:var(--green);font-weight:700}
@@ -21,7 +21,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
 <form id="login" hidden><p>Sign in with the Google account that may run the show.</p><input id="pin" type="hidden"><button>Sign in with Google</button><p id="lerr" role="alert"></p></form>
 <main id="panel" hidden>
   <div id="status"><span>Panel <b id="s-net"></b></span><span hidden><b id="s-show"></b></span><span>Twitch chat <b id="s-chat"></b></span></div>
-  <p id="where"></p><h1 id="q"></h1><p id="note"></p>
+  <p id="where"></p><h1 id="q"></h1><p id="note"></p><p id="piece"></p>
   <div class="g" id="ans"></div>
   <h2>Lifelines</h2><div class="g g3"><button data-c="mirror">Mirror<br><small>50/50</small></button><button data-c="exalted">Exalted<br><small>Ask chat</small></button><button data-c="divine">Divine<br><small>Phone a friend</small></button></div>
   <div class="g g2"><button data-c="stopTimer" id="stop">Stop timer</button><button data-c="fakeChat" id="fake">Test: fake votes</button></div>
@@ -30,7 +30,7 @@ h2{font-size:14px;color:var(--dim);font-weight:600;margin-top:20px}h2+.g{margin-
   <h2>Show</h2><div class="g g2"><button data-c="undo" id="undo">Undo</button><button data-c="walk" id="walk">Walks away, keeps prize</button><button id="quiet"></button><button data-c="reset">Start over</button></div>
 </main>
 <div id="dock" hidden><div><p id="msg" role="status"></p><div class="g g2" id="tags"></div><button id="hide">Full camera</button><button id="call" hidden></button><button id="next"></button></div></div>
-<script src="nav.js"></script>
+<script src="nav.js"></script><script src="tied.js?v=d013ed18e6"></script>
 <script>
 const $=(i)=>document.getElementById(i);let s,es,offset=0,mt;
 const say=(t)=>{$('msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('msg').textContent='',3500)};
@@ -47,6 +47,8 @@ function render(n){s=n;offset=n.now-Date.now();const o=n.phase==='options';
   const names={idle:'Not started',intro:'Title screen is up',camera:'Only the cameras are showing',talk:'Full camera, question is next',ladder:'Showing the board',picture:'Picture is fullscreen',question:'Question is on screen',options:n.calling?'Phone a friend: finding someone to call, no timer yet':'Waiting for his answer',locked:'Answer locked in',revealed:'Answer revealed',ended:'Result is on screen'};
   $('where').textContent=`Question ${n.q+1} of ${n.total}. ${names[n.phase]}${n.hidden?' (viewers see only the camera)':''}`;
   $('q').textContent=n.host.q;$('note').textContent=n.host.note;
+  {const P=Tied.PIECES[n.ladder[n.q]?.piece],right=n.phase==='revealed'&&n.selected===n.answer,tied=n.ladder.some(r=>r.piece),back=n.ladder.slice(n.cleared).filter(r=>r.piece).map(r=>Tied.PIECES[r.piece].name.toLowerCase());
+  $('piece').textContent=!tied?'':n.phase==='ended'?(n.outcome?.kind==='lost'?'Still tied, or goes back on: '+(back.join(', ')||'nothing'):''):right?(P?'NOW: '+P.how:''):n.phase==='revealed'?'Wrong answer. Nothing comes off.':P?'If he is right: '+P.how.toLowerCase():'';$('piece').className=right?'go':''}
   $('ans').replaceChildren(...n.host.options.map((t,i)=>{const b=document.createElement('button');b.className='ans'+(i===n.host.answer?' good':'')+(n.selected===i?' sel':'');b.disabled=!o||n.removed.includes(i);b.append('ABCD'[i]+'  '+t);
     if(n.vote){const p=document.createElement('i');p.textContent=n.vote.percent[i]+'%';b.append(p)}b.onclick=()=>cmd('select',i);return b}));
   document.querySelectorAll('[data-c]').forEach(b=>{const c=b.dataset.c;if(c in n.used)b.disabled=!o||n.used[c]||n.voteOpen});

@@ -2,6 +2,7 @@
 const IMAGE = /^[\w][\w .()-]*\.(png|jpe?g|webp)$/i;
 const VIDEO = /^[\w][\w .()-]*\.(webm|mp4)$/i;
 const MAX_QUESTIONS = 10; // what fits on screen
+const PIECES = ['tape', 'ears', 'cheeks', 'chin', 'legL', 'legR', 'armL', 'armR', 'rope'];
 
 function clean(input) {
   const text = (v, max, name, needed) => {
@@ -37,6 +38,10 @@ function clean(input) {
     const out = { label: text(l.label, 20, `Prize ${i + 1}`, true) };
     const unlock = text(l.unlock, 28, `Prize ${i + 1} extra`);
     if (unlock) out.unlock = unlock;
+    const piece = String(l.piece ?? ''); // what comes off him, see public/tied.js
+    if (piece && !PIECES.includes(piece)) throw new Error(`Prize ${i + 1}: unknown piece`);
+    if (piece && input.ladder.findIndex((o) => o.piece === piece) < i) throw new Error(`Prize ${i + 1} takes off the same thing as an earlier one`);
+    if (piece) out.piece = piece;
     return out;
   });
   const introVideo = text(input.introVideo, 100, 'Intro video');

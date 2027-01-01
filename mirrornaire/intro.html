@@ -291,6 +291,22 @@ html,body{width:100%;height:100%;background:transparent}
 
 /* only in previews: a setting on the streaming PC must not change what viewers see */
 @media (prefers-reduced-motion:reduce){.preview *{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+
+/* Ghazzy in his chair: what is still on him, and what comes off next */
+#tied{z-index:4;left:40px;top:262px;width:236px;opacity:0;transform:translateX(-30px);transform-origin:0 100%;transition:opacity .45s,transform .7s cubic-bezier(.3,.9,.3,1);text-align:center;pointer-events:none}
+.has #tied.up{opacity:1;transform:none}
+#tied .box{background:rgba(5,16,19,.84);border:2px solid #b9853f;padding:10px 12px 12px}#tied svg{display:block;width:100%;height:318px;overflow:visible}
+#tied p{margin:6px 0 0;font-size:21px;line-height:1.15;color:#bfe3e6;font-weight:500}#tied p b{display:block;font-size:29px;color:#ffc467;font-weight:600}
+#tied img{display:block;height:318px;width:100%;object-fit:contain}#tied.top svg{display:none}#tied:not(.top) img{display:none}
+.tied .pc{transition:opacity .4s;transform-box:fill-box;transform-origin:50% 50%}.tied .pc.off{opacity:0}
+.tied .pc.now{animation:stake 1.1s ease-in-out infinite alternate}@keyframes stake{from{filter:drop-shadow(0 0 3px #ffb02e) brightness(1)}to{filter:drop-shadow(0 0 14px #ffb02e) drop-shadow(0 0 5px #fff) brightness(1.25)}}
+.tied .pc.fly{animation:flyoff 1.5s .25s cubic-bezier(.4,0,.7,1) both}@keyframes flyoff{0%{transform:none;opacity:1}12%{transform:translate(-7px,0) rotate(-4deg)}24%{transform:translate(7px,0) rotate(4deg)}36%{transform:translate(-5px,-4px) rotate(-3deg)}50%{transform:translate(0,-26px) scale(1.12);opacity:1}100%{transform:translate(190px,-150px) rotate(75deg) scale(.9);opacity:0}}
+.tied .happy{display:none}.tied.free .happy{display:block}.tied.free .worry{display:none}
+#tied.win{transform:scale(1.42)!important}#tied.win .box{border-color:#58d68a;box-shadow:0 0 50px rgba(70,220,130,.35)}#tied.win p b{color:#8df0b2}
+#tied.board{left:48px;top:214px;width:330px}#tied.board svg,#tied.board img{height:500px}#tied.board p{font-size:26px}#tied.board p b{font-size:38px}
+#tied.over{left:36px;top:470px}
+.has.ended #recap{margin-left:330px;margin-right:auto;width:1260px}.has.ended.won #tied{opacity:0}
+#ladder li .pi{flex:none;width:72px;height:72px;margin:0 18px 0 -6px;background:#07161a;border-radius:10px;overflow:hidden}#ladder li .pi svg,#ladder li .pi img{display:block;width:100%;height:100%;object-fit:contain}#ladder li.d .pi{opacity:.35}.has #ladder li b,.has #ladder li:last-child b,.has #ladder li.n b{flex:none;width:52px;font-size:38px;font-weight:600}#ladder li.n .pi{box-shadow:0 0 0 3px #1a0c02}
 </style></head><body>
 <div id="stage">
   <svg width="0" height="0"><defs><linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd58a"/><stop offset="1" stop-color="#a8712e"/></linearGradient><linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="0" x2="1920" y1="0" y2="0"><stop offset="0" stop-color="#ffd58a" stop-opacity="0"/><stop offset=".2" stop-color="#ffd58a"/><stop offset=".8" stop-color="#ffd58a"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></linearGradient></defs></svg>
@@ -326,6 +342,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="ladder"><ol id="lad"></ol></div>
   <div id="orbs"><div data-l="mirror"><span class="ic"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="40" rx="27" ry="35" fill="#54777b"/><ellipse cx="40" cy="40" rx="20" ry="28" fill="#bfe3e6"/><path d="M29 52L49 20M38 60L56 32" stroke="#fff" stroke-width="5"/></svg><img alt="" src="orbs/mirror.webp" onload="this.parentNode.classList.add('real')"></span>50/50</div><div data-l="exalted"><span class="ic"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="#8a5a22"/><circle cx="40" cy="40" r="26" fill="#d99a45"/><path d="M40 16l8 16 17 2-13 12 4 18-16-9-16 9 4-18-13-12 17-2z" fill="#f8d58e"/></svg><img alt="" src="orbs/exalted.webp" onload="this.parentNode.classList.add('real')"></span>Ask chat</div><div data-l="divine"><span class="ic"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="#8c8064"/><circle cx="40" cy="40" r="25" fill="#efe3bd"/><path d="M40 7v66" stroke="#8c8064" stroke-width="5"/><circle cx="40" cy="40" r="9" fill="#8c8064"/></svg><img alt="" src="orbs/divine.webp" onload="this.parentNode.classList.add('real')"></span>Phone a friend</div></div>
   <div id="rungs"></div>
+  <div id="tied"><div class="box"><img alt="" src="orbs/mirror.webp"><p></p></div></div>
   <div id="cast"></div>
   <div id="vote"><span id="ttext"></span><b id="clock"></b></div>
   <div id="qa"><div class="bar" style="top:69px"></div><div class="bar" style="top:206px"></div><div class="bar" style="top:310px"></div>
@@ -334,6 +351,7 @@ html,body{width:100%;height:100%;background:transparent}
   <div id="end"><h1 id="endh"></h1><div id="recap"><div id="won"><span></span><b></b><i></i></div><dl id="facts"></dl></div></div>
 </div>
 <script src="sound.js?v=6b1f6b9070"></script>
+<script src="tied.js?v=d013ed18e6"></script>
 <script>
 // See-through: it sits on top of the camera in the OBS scene. /show?preview adds a drawn stand-in behind it.
 const $=(id)=>document.getElementById(id),st=$('stage');
@@ -418,13 +436,14 @@ function render(n){
   const key=JSON.stringify([n.ladder,n.q,reveal,right]);if(key!==boardKey){boardKey=key;$('rungs').replaceChildren();$('lad').replaceChildren();
   n.ladder.forEach((r,i)=>{const now=i===n.q,done=i<n.q;
     el('div',$('rungs'),i+1).className=(r.safe?'rsafe ':'')+(done?'rdone':now?'rnow'+(reveal?right?' hit':' miss':''):'');
-    const li=el('li',$('lad'));el('b',li,'Question '+(i+1));li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
+    const li=el('li',$('lad'));const tied=n.ladder.some(x=>x.piece);el('b',li,(tied?'':'Question ')+(i+1));if(tied){const pi=el('i',li);pi.className='pi';if(r.piece)pi.innerHTML=Tied.icon(r.piece);else el('img',pi).src=document.querySelector('#tied img').src}li.append(r.label);if(r.safe||r.unlock){const g=el('span',li);if(r.safe)el('em',g).innerHTML=mark+'Checkpoint';if(r.safe&&r.unlock)g.append('\n');g.append(r.unlock)}li.className=(r.safe?'s ':'')+(done?'d':now?'n':'');li.style.setProperty('--i',i)});el('p',$('rungs'),'Question')}
   // Only when it happens in front of us, not after a reload or an undo.
   const spent=p&&p.rev!==n.rev&&!n.hidden&&n.phase==='options'?Object.keys(n.used).find(k=>n.used[k]&&!p.used[k]):null;
   const wait=calling(n)&&!n.hidden,up=$('cast').classList;
   if(spent)cast(spent,spent==='divine'&&wait);else if(wait){if(!up.contains('go'))cast('divine',true)}else if(up.contains('hold')&&!n.hidden&&n.phase==='options'&&n.used.divine)leaveCast();else if(n.hidden||n.phase!=='options'||Object.keys(n.used).some(k=>p?.used[k]&&!n.used[k]))endCast();
   document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('used',n.used[e.dataset.l]));
   if(n.question){$('question').lastElementChild.textContent=n.question}
+  tiedUp(n,p);
   picture(n);
   boxes.forEach((b,i)=>{const sel=n.selected===i,gone=n.removed.includes(i);if(n.options)b.t.textContent=n.options[i];
     b.d.className='hex ans'+((n.options?.[i].length??0)>22?' long':'')+(gone?' gone':'')+(sel&&n.phase==='options'?' sel':'')+(sel&&n.phase==='locked'?' pick':'')+(reveal&&n.answer===i?' good':reveal&&sel?' bad':'');
@@ -435,6 +454,17 @@ function render(n){
     else if(p.phase!==n.phase){const h={camera:'cameras',ladder:'board',picture:'question',question:p.phase==='picture'?null:'question',options:'answers',locked:'locked',revealed:right?(n.ladder[n.q]?.safe?'checkpoint':'right'):'wrong',ended:n.outcome?.kind==='walked'?'walk':null}[n.phase];if(h)Sounds.hit(h)}}
   clock();
 }
+// He starts with every piece on. A right answer takes one off, and a wrong one puts him back to the checkpoint.
+function tiedUp(n,p){
+  const has=n.ladder.some(r=>r.piece),box=$('tied');st.classList.toggle('has',has);if(!has)return;
+  const win=n.phase==='revealed'&&n.answer===n.selected,over=n.phase==='ended',won=over?(n.outcome?.rung??0):n.q+(win?1:0),step=n.ladder[n.q];
+  let fig=box.querySelector('svg');if(!fig){box.firstElementChild.insertAdjacentHTML('afterbegin',Tied.figure());fig=box.querySelector('svg')}
+  let left=0;fig.querySelectorAll('.pc').forEach(g=>{const i=n.ladder.findIndex(r=>r.piece===g.dataset.p),off=i<0||i<won;if(!off)left++;
+    g.setAttribute('class','pc'+(off?(win&&i===n.q?(p&&p.phase!=='revealed'?' fly':g.classList.contains('fly')?' fly':' off'):' off'):!over&&i===n.q&&n.phase!=='revealed'?' now':''))});
+  fig.classList.toggle('free',!left||win);
+  const top=!over&&!step.piece;box.className=[['ladder','question','options','locked','revealed'].includes(n.phase)||(over&&n.outcome?.kind!=='won')?'up':'',top?'top':'',win?'win':'',over?'over':'',n.phase==='ladder'?'board':''].join(' ');
+  const [a,b]=over?['Still on him',left?left+(left===1?' piece':' pieces'):'Nothing']:win?['Right answer!',step.piece?Tied.PIECES[step.piece].free:step.label]:n.phase==='revealed'?['Wrong answer','It stays on']:['Right answer gets',step.label];
+  const t=box.querySelector('p');t.textContent=a;el('b',t,b)}
 // The end screen: what he takes home, and how far he got.
 // The moment a lifeline is spent. About three seconds, and the clock beside it keeps running.
 let castEnd=0;
@@ -458,9 +488,10 @@ function cast(k,hold){
 const LIFE={mirror:'50/50',exalted:'Ask chat',divine:'Phone a friend'};
 function recap(n){
   const {kind,rung}=n.outcome,all=n.ladder.length,right=kind==='won'?all:n.q,prize=n.ladder[rung-1],[label,big,extra]=$('won').children;
-  $('endh').textContent={won:'MIRRORNAIRE!!',lost:'Wrong answer',walked:'He walks away'}[kind];
+  $('endh').textContent={won:'MIRRORNAIRE!!',lost:'Wrong answer',walked:n.ladder.some(r=>r.piece)?'He stops here':'He walks away'}[kind];
   label.textContent=!prize?'Ghazzy takes home':kind==='lost'?'Back to checkpoint '+rung+', Ghazzy keeps':'Ghazzy takes home';
-  big.textContent=prize?prize.label:'Nothing';big.classList.toggle('long',big.textContent.length>20);
+  big.textContent=prize?prize.label:'Nothing';
+  const off=n.ladder.slice(0,rung).filter(r=>r.piece).length;if(n.ladder.some(r=>r.piece)){label.textContent=(kind==='lost'&&rung?'Back to checkpoint '+rung+'. ':'')+(off?'Ghazzy got rid of':'Ghazzy is still');big.textContent=off?off+' of '+n.ladder.filter(r=>r.piece).length+' pieces':'All tied up'}big.classList.toggle('long',big.textContent.length>20);
   extra.textContent=n.ladder.slice(0,rung).map(x=>x.unlock).filter(Boolean).join('\n');
   const used=Object.keys(LIFE).filter(k=>n.used[k]).map(k=>LIFE[k]);
   $('facts').replaceChildren();

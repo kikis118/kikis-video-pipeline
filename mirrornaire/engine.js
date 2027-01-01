@@ -81,7 +81,7 @@ export function content(l, c = l.content, g = makeGame(c, l.state)) {
   const { config, questions, version } = c;
   return { version, locks: g.locks(), kicker: config.kicker, title: config.title, introVideo: config.introVideo, twitchChannel: config.twitchChannel,
     voteSeconds: config.voteSeconds, graceSeconds: config.graceSeconds, callSeconds: config.callSeconds, hurrySeconds: config.hurrySeconds,
-    questions, ladder: questions.map((_, i) => ({ label: '', unlock: '', ...config.ladder[i], safe: config.safePoints.includes(i + 1) })), media: l.files };
+    questions, ladder: questions.map((_, i) => ({ label: '', unlock: '', piece: '', ...config.ladder[i], safe: config.safePoints.includes(i + 1) })), media: l.files };
 }
 
 // A file name can give the answer away, so viewers only get a code for it.
